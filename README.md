@@ -2,7 +2,7 @@
 
 Digitalisiere einen analogen Gaszähler mit ESP32, Reedkontakt und ESPHome – ohne Cloud, ohne Abo und ohne das Zählwerk zu öffnen. Home Assistant zeigt den Gasverbrauch, die geschätzten Kosten, Trends und den Status des Lesers an.
 
-> **Projektstatus:** DIY-Projekt im Entwicklungsstand 9.0. Der Grundaufbau wurde mit einem Elster BK-G4 und einem ESP32-C3 erprobt. Die erweiterte Firmware und weitere Zählermodelle sind noch nicht vollständig am Gerät validiert. Meldet eure Erfahrungen gerne über [Issues](https://github.com/Ben1991/homeassistant-gaszaehler/issues).
+> **Projektstatus:** DIY-Projekt im Entwicklungsstand 9.1 (Heartbeat-Kompilierfehler behoben; vollständiger Firmware-Build noch ausstehend). Der Grundaufbau wurde mit einem Elster BK-G4 und einem ESP32-C3 erprobt. Die erweiterte Firmware und weitere Zählermodelle sind noch nicht vollständig am Gerät validiert. Meldet eure Erfahrungen gerne über [Issues](https://github.com/Ben1991/homeassistant-gaszaehler/issues).
 
 ## Was kann der Gasleser?
 
