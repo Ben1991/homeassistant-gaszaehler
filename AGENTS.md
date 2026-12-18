@@ -29,6 +29,8 @@ Veröffentliche niemals WLAN-Daten, API- oder OTA-Schlüssel, lokale IP-Adressen
 
 ## Prüfung und Dokumentation
 
+- Die GitHub-Actions-Pipeline `ESPHome CI` validiert und kompiliert die öffentliche Firmware für beide Pulsgrößen (0,01 und 0,1 m³) mit Python 3.12 und der ESPHome-Version in `requirements.txt`. Der zusammenfassende Check `ESPHome CI required` muss erfolgreich sein, bevor reguläre Pull Requests gemergt werden. Halte die CI ohne produktive Secrets und ohne Flash-Vorgang. Verwende bei Workflow-Actions vollständige Commit-SHAs; Dependabot schlägt Updates für Python-Abhängigkeiten und Actions vor.
+
 - Prüfe bei Firmwareänderungen mindestens `esphome config gaszaehler.yaml` mit einer lokalen Secrets-Datei. Kompiliere nach Möglichkeit mit der dokumentierten ESPHome-Version. Dokumentiere Version, Ergebnis und nicht ausgeführte Hardwaretests.
 - Prüfe bei Berechnungsänderungen repräsentative Beispiele, Nullverbrauch, fehlende Eingaben, Einheiten, Intervallwechsel, Schaltjahr, Tarifwechsel und Neustart. Prüfe bei HA-Änderungen auch deren YAML-Konfiguration und Entitäten.
 - Flashen, Gerätekonfiguration und Zurücksetzen nur auf ausdrücklichen Wunsch. Sichere Zählerstände und Einstellungen vor produktiven Änderungen.
