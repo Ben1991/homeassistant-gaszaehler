@@ -2,7 +2,7 @@
 
 Mit einem kleinen ESP32 und einem Magnetschalter kannst du deinen analogen Gaszähler automatisch auslesen und die Messwerte an Home Assistant übertragen. So siehst du, wie viel Gas deine Heizung gerade verbraucht, was es kostet und ob dein Abschlag voraussichtlich ausreicht. Die Messung funktioniert lokal, ohne Cloud, ohne Abo und ohne das Zählwerk zu öffnen.
 
-> **Stand 9.1:** Der Grundaufbau wurde mit einem Elster BK-G4 und einem ESP32-C3 getestet. Die erweiterte Firmware ist noch nicht vollständig am Gerät validiert; auch für andere Zählermodelle gibt es noch keine Testgarantie.
+> **Stand v9.1.0:** Der Betrieb mit einem Elster/Kromschröder BK-G4, einem passiven Reedkontakt, einem ESP32-C3 Super Mini und Home Assistant wurde vom Projektbetreiber im Praxiseinsatz bestätigt. Das ist keine Garantie für alle Zählwerksvarianten oder eine vollständige Prüfung aller Einzelfunktionen.
 
 ## Was bringt mir das?
 
@@ -44,7 +44,7 @@ Schau vor dem Kauf auf das Typenschild oder ins Datenblatt und prüfe, ob dein Z
 
 | Gaszähler | Geeignete Ausführung / Impulsgeber | Erfahrung |
 |---|---|---|
-| Elster / Honeywell / Kromschröder BK-G4 | Voraussetzung ist ein mechanisches Zählwerk mit Impulsmagnet (z. B. Z3/Z6). Meist beträgt der Pulswert 0,01 m³. | Der Grundaufbau wurde getestet. |
+| Elster / Honeywell / Kromschröder BK-G4 | Voraussetzung ist ein mechanisches Zählwerk mit Impulsmagnet (z. B. Z3/Z6). Meist beträgt der Pulswert 0,01 m³. | v9.1.0 im Praxiseinsatz mit Reedkontakt, ESP32-C3 Super Mini und Home Assistant bestätigt. |
 | Elster / Honeywell BK-G2,5 und BK-G6 | Du brauchst ein Z3/Z6-Zählwerk mit passender IN-Z6x-Aufnahme. | Der Hersteller dokumentiert den Impulsabgriff. Der DIY-Aufbau wurde nicht getestet. |
 | Elster / Honeywell BK-G10 bis BK-G100 | Du brauchst ein Z3/Z6-Zählwerk mit passender IN-Z6x-Aufnahme. | Der Hersteller dokumentiert den Impulsabgriff. Der DIY-Aufbau wurde nicht getestet. |
 | Apator / Metrix UG-G1,6, UG-G2,5, UG-G4 | Du brauchst einen Impulsmagneten bzw. einen passenden Impulsgeber (z. B. NI-3). Der Pulswert beträgt 0,01 m³. | Der Hersteller dokumentiert den Impulsabgriff. Der DIY-Aufbau wurde nicht getestet. |
