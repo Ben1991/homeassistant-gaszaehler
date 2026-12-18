@@ -1,0 +1,34 @@
+blueprint:
+  name: Gaszähler V9 – Push-Warnungen
+  description: >-
+    Benachrichtigt bei aktivierten Gas-Warnsensoren. Wähle die gewünschten
+    Binärsensoren (auch den HA-Watchdog) und den Notify-Dienst deines Handys.
+    Bei erneut auftretender Warnung wird erneut benachrichtigt.
+  domain: automation
+  input:
+    alarms:
+      name: Gas-Warnsensoren
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: binary_sensor
+    notify_service:
+      name: Benachrichtigungsdienst
+      description: "Beispiel: notify.mobile_app_dein_iphone (genauen Namen unter Entwicklerwerkzeuge > Aktionen prüfen)"
+      selector:
+        text:
+
+triggers:
+  - trigger: state
+    entity_id: !input alarms
+    to: "on"
+
+actions:
+  - action: !input notify_service
+    data:
+      title: "Gaszähler – Warnung"
+      message: "{{ trigger.to_state.name }}"
+
+mode: queued
+max: 10

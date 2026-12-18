@@ -1,0 +1,76 @@
+# Home Assistant package, NOT ESPHome firmware.
+# Save in /config/packages/gaszaehler_watchdog.yaml.
+# Set the helper "Gas Watchdog Heartbeat Entität" to the actual Heartbeat entity ID.
+input_text:
+  gas_watchdog_heartbeat_entity:
+    name: Gas Watchdog Heartbeat Entität
+    max: 255
+    mode: text
+
+input_number:
+  gas_watchdog_timeout:
+    name: Gas Watchdog Offline Schwelle
+    min: 60
+    max: 1800
+    step: 5
+    mode: box
+    unit_of_measurement: s
+
+template:
+  - triggers:
+      - trigger: time_pattern
+        seconds: "/5"
+      - trigger: homeassistant
+        event: start
+      - trigger: state
+        entity_id: input_text.gas_watchdog_heartbeat_entity
+    sensor:
+      - name: Gas Watchdog Letzter Kontakt
+        default_entity_id: sensor.gas_watchdog_letzter_kontakt
+        unique_id: gas_watchdog_letzter_kontakt_v9
+        device_class: timestamp
+        state: >-
+          {% set ent = states('input_text.gas_watchdog_heartbeat_entity') | trim %}
+          {% set stamp = as_datetime(states(ent), none) if ent.startswith('sensor.') else none %}
+          {% if stamp is not none %}
+            {{ stamp.isoformat() }}
+          {% elif this.attributes.get('heartbeat_entity') == ent and as_datetime(this.state, none) is not none %}
+            {{ this.state }}
+          {% else %}
+            {{ none }}
+          {% endif %}
+        attributes:
+          heartbeat_entity: "{{ states('input_text.gas_watchdog_heartbeat_entity') | trim }}"
+
+  - triggers:
+      - trigger: time_pattern
+        seconds: "/5"
+      - trigger: state
+        entity_id:
+          - sensor.gas_watchdog_letzter_kontakt
+          - input_number.gas_watchdog_timeout
+          - input_text.gas_watchdog_heartbeat_entity
+    sensor:
+      - name: Gas Watchdog Sekunden seit Kontakt
+        default_entity_id: sensor.gas_watchdog_sekunden_seit_kontakt
+        unique_id: gas_watchdog_sekunden_seit_kontakt_v9
+        unit_of_measurement: s
+        device_class: duration
+        availability: >-
+          {{ as_timestamp(states('sensor.gas_watchdog_letzter_kontakt'), none) is not none }}
+        state: >-
+          {% set t = as_timestamp(states('sensor.gas_watchdog_letzter_kontakt'), none) %}
+          {{ [0, (as_timestamp(now()) - t) | int] | max if t is not none else none }}
+    binary_sensor:
+      - name: Gas Watchdog Offline
+        default_entity_id: binary_sensor.gas_watchdog_offline
+        unique_id: gas_watchdog_offline_v9
+        device_class: problem
+        availability: >-
+          {{ states('input_text.gas_watchdog_heartbeat_entity') | trim is match('^sensor\\.[a-z0-9_]+$') }}
+        state: >-
+          {% set ent = states('input_text.gas_watchdog_heartbeat_entity') | trim %}
+          {% set t = as_timestamp(states('sensor.gas_watchdog_letzter_kontakt'), none) %}
+          {{ state_attr('sensor.gas_watchdog_letzter_kontakt', 'heartbeat_entity') != ent
+             or t is none
+             or as_timestamp(now()) - t >= states('input_number.gas_watchdog_timeout') | float(60) }}

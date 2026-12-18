@@ -1,0 +1,1151 @@
+# Home Assistant Gaszähler — see LICENSE in repository.
+# Pulse volume is an installation constant: do not change with stored pulse history.
+substitutions:
+  pulse_volume: "0.01"
+  reed_pin: GPIO4
+  reed_filter: 50ms
+
+esphome:
+  name: gaszaehler
+  friendly_name: Gaszähler
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          static_assert(${pulse_volume} == 0.01 || ${pulse_volume} == 0.1, "Use a pulse volume of 0.01 or 0.1 m3");
+          id(counter_ready) = true;
+      - pulse_meter.set_total_pulses:
+          id: gas_pulse_meter
+          value: !lambda 'return id(saved_pulses);'
+      - lambda: |-
+          id(gas_pulse_meter).set_timeout_us(static_cast<uint32_t>(id(gas_flow_timeout).state * 1000000.0f));
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+logger:
+  level: DEBUG
+
+api:
+  reboot_timeout: 0s
+  encryption:
+    key: !secret api_encryption_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  reboot_timeout: 0s
+
+preferences:
+  flash_write_interval: 1min
+
+globals:
+  - id: saved_pulses
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+  - id: counter_ready
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+
+  - id: daily_pulses
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+  - id: daily_date
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+  - id: unsynced_pulses
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+
+  - id: monthly_pulses
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+  - id: monthly_date
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+
+  - id: yearly_pulses
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+  - id: yearly_year
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+
+  - id: gas_history_dates
+    type: std::array<uint32_t, 30>
+    restore_value: true
+    initial_value: 'std::array<uint32_t, 30>{}'
+  - id: gas_history_pulses
+    type: std::array<uint32_t, 30>
+    restore_value: true
+    initial_value: 'std::array<uint32_t, 30>{}'
+  - id: gas_previous_month
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+  - id: gas_previous_month_pulses
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+  - id: gas_measured_pulses
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+  - id: gas_last_pulse_epoch
+    type: uint32_t
+    restore_value: true
+    initial_value: '0'
+  - id: gas_last_pulse_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+  - id: gas_run_active
+    type: bool
+    restore_value: false
+    initial_value: 'false'
+  - id: gas_run_elapsed_ms
+    type: uint64_t
+    restore_value: false
+    initial_value: '0'
+  - id: gas_run_last_tick
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
+
+time:
+  - platform: homeassistant
+    id: ha_time
+    timezone: Europe/Berlin
+
+script:
+  - id: sync_day
+    then:
+      - lambda: |-
+          const auto now = id(ha_time).now();
+          if (!now.is_valid()) return;
+          const uint32_t date = now.year * 10000u + now.month * 100u + now.day_of_month;
+          if (id(yearly_year) != static_cast<uint32_t>(now.year)) {
+            id(yearly_year) = now.year;
+            id(yearly_pulses) = 0;
+          }
+          const uint32_t month = now.year * 100u + now.month;
+          if (id(monthly_date) != month) {
+            const uint32_t previous = now.month == 1 ? (now.year - 1) * 100u + 12u : month - 1u;
+            if (id(monthly_date) == previous) {
+              id(gas_previous_month) = previous;
+              id(gas_previous_month_pulses) = id(monthly_pulses);
+            } else {
+              id(gas_previous_month) = 0;
+            }
+            // On upgrade, retain today's known consumption if available.
+            // Earlier days require manual calibration.
+            id(monthly_pulses) = (id(monthly_date) == 0 && id(daily_date) == date)
+                                  ? id(daily_pulses) : 0;
+            id(monthly_date) = month;
+          }
+          if (id(daily_date) != date) {
+            if (id(daily_date) != 0 && id(daily_date) < date) {
+              for (int i = 29; i > 0; --i) {
+                id(gas_history_dates)[i] = id(gas_history_dates)[i-1];
+                id(gas_history_pulses)[i] = id(gas_history_pulses)[i-1];
+              }
+              id(gas_history_dates)[0] = id(daily_date);
+              id(gas_history_pulses)[0] = id(daily_pulses);
+            }
+            id(daily_date) = date;
+            id(daily_pulses) = 0;
+          }
+          if (id(unsynced_pulses) != 0) {
+            id(daily_pulses) += id(unsynced_pulses);
+            id(yearly_pulses) += id(unsynced_pulses);
+            id(monthly_pulses) += id(unsynced_pulses);
+            id(unsynced_pulses) = 0;
+          }
+
+interval:
+  - interval: 1s
+    then:
+      - script.execute: sync_day
+      - lambda: |-
+          static uint32_t last_report = 0;
+          const uint32_t now_ms = millis();
+          const uint32_t gap_limit = static_cast<uint32_t>(id(gas_flow_timeout).state * 1000.0f);
+          if (id(gas_run_active)) {
+            if (now_ms - id(gas_last_pulse_ms) >= gap_limit) {
+              id(gas_run_active) = false;
+              id(gas_run_elapsed_ms) = 0;
+            } else {
+              id(gas_run_elapsed_ms) += static_cast<uint32_t>(now_ms - id(gas_run_last_tick));
+              id(gas_run_last_tick) = now_ms;
+            }
+          }
+          const uint32_t interval_ms = static_cast<uint32_t>(id(gas_report_interval).state * 1000.0f);
+          if (now_ms - last_report < interval_ms) return;
+          last_report = now_ms;
+          const float flow = id(gas_pulse_meter).state;
+          id(gas_flow).publish_state(std::isnan(flow) ? 0.0f : flow);
+          id(gas_total).publish_state(id(saved_pulses) * ${pulse_volume});
+          id(gas_power).publish_state(std::isnan(flow) ? 0.0f : flow * id(gas_conversion).state);
+          id(gas_accepted_pulses).publish_state(id(gas_measured_pulses));
+          const float continuous_hours = id(gas_run_elapsed_ms) / 3600000.0;
+          id(gas_continuous_hours).publish_state(continuous_hours);
+          id(gas_alarm_continuous).publish_state(id(gas_continuous_limit).state > 0 && continuous_hours >= id(gas_continuous_limit).state);
+          if (!std::isnan(id(gas_wifi_signal).state))
+            id(gas_alarm_wifi).publish_state(id(gas_wifi_signal).state < id(gas_wifi_limit).state);
+          const auto now = id(ha_time).now();
+          if (!now.is_valid()) {
+            id(gas_today).publish_state(NAN);
+            id(gas_energy_today).publish_state(NAN);
+            id(gas_cost_today).publish_state(NAN);
+            id(gas_month).publish_state(NAN);
+            id(gas_energy_month).publish_state(NAN);
+            id(gas_cost_month).publish_state(NAN);
+            id(gas_budget_remaining).publish_state(NAN);
+            id(gas_year).publish_state(NAN);
+            id(gas_cost_year).publish_state(NAN);
+            id(gas_yesterday).publish_state(NAN);
+            id(gas_last_month).publish_state(NAN);
+            id(gas_last_month_cost).publish_state(NAN);
+            id(gas_avg_7).publish_state(NAN);
+            id(gas_avg_30).publish_state(NAN);
+            id(gas_avg_7_days).publish_state(NAN);
+            id(gas_avg_30_days).publish_state(NAN);
+            id(gas_budget_percent).publish_state(NAN);
+            id(gas_bill_volume).publish_state(NAN);
+            id(gas_bill_energy).publish_state(NAN);
+            id(gas_bill_cost).publish_state(NAN);
+            id(gas_paid).publish_state(NAN);
+            id(gas_planned_payments).publish_state(NAN);
+            id(gas_expected_payments).publish_state(NAN);
+            id(gas_bill_balance).publish_state(NAN);
+            id(gas_forecast_energy).publish_state(NAN);
+            id(gas_forecast_cost).publish_state(NAN);
+            id(gas_forecast_balance).publish_state(NAN);
+            id(gas_forecast_payment).publish_state(NAN);
+            id(gas_bill_progress).publish_state(NAN);
+            id(gas_energy_year).publish_state(NAN);
+            return;
+          }
+          const float volume = id(daily_pulses) * ${pulse_volume};
+          const float energy = volume * id(gas_conversion).state;
+          const int days[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+          const bool leap = (now.year % 4 == 0 && (now.year % 100 != 0 || now.year % 400 == 0));
+          const int month_days = days[now.month - 1] + ((now.month == 2 && leap) ? 1 : 0);
+          id(gas_today).publish_state(volume);
+          id(gas_energy_today).publish_state(energy);
+          id(gas_cost_today).publish_state(energy * id(gas_price).state + id(gas_base_price).state / month_days);
+          const float month_volume = id(monthly_pulses) * ${pulse_volume};
+          const float month_energy = month_volume * id(gas_conversion).state;
+          const float month_cost = month_energy * id(gas_price).state + id(gas_base_price).state;
+          const float payment = id(gas_monthly_payment).state;
+          const float cost_cents = roundf(month_cost * 100.0f);
+          const float payment_cents = roundf(payment * 100.0f);
+          id(gas_month).publish_state(month_volume);
+          id(gas_energy_month).publish_state(month_energy);
+          id(gas_cost_month).publish_state(cost_cents / 100.0f);
+          id(gas_budget_remaining).publish_state(payment > 0.0f ? (payment_cents - cost_cents) / 100.0f : NAN);
+          id(gas_budget_exceeded).publish_state(payment > 0.0f && cost_cents > payment_cents);
+
+          id(gas_budget_percent).publish_state(payment > 0 ? month_cost / payment * 100.0f : NAN);
+          id(gas_alarm_budget_warning).publish_state(payment > 0 && id(gas_budget_warning_percent).state > 0 && cost_cents >= roundf(payment_cents * id(gas_budget_warning_percent).state / 100.0f));
+          id(gas_alarm_daily).publish_state(id(gas_daily_limit).state > 0 && volume > id(gas_daily_limit).state);
+
+          const float year_volume = id(yearly_pulses) * ${pulse_volume};
+          id(gas_year).publish_state(year_volume);
+          id(gas_energy_year).publish_state(year_volume * id(gas_conversion).state);
+
+          const double day_fraction = (now.hour * 3600.0 + now.minute * 60.0 + now.second) / 86400.0;
+          // Calendar-year costs use elapsed days of the current month.
+          id(gas_cost_year).publish_state(year_volume * id(gas_conversion).state * id(gas_price).state
+              + id(gas_base_price).state * (now.month - 1 + (now.day_of_month - 1 + day_fraction) / month_days));
+
+          // Civil day number, independent of DST. All inputs are real calendar dates.
+          auto days_in_month = [](int y, int m) -> int {
+            const int d[] = {31,28,31,30,31,30,31,31,30,31,30,31};
+            return d[m-1] + (m == 2 && y % 4 == 0 && (y % 100 != 0 || y % 400 == 0));
+          };
+          auto serial = [&](int y, int m, int d) -> int {
+            const int p = y - 1;
+            int n = 365 * p + p / 4 - p / 100 + p / 400 + d - 1;
+            for (int i = 1; i < m; ++i) n += days_in_month(y,i);
+            return n;
+          };
+          const int today = serial(now.year, now.month, now.day_of_month);
+          double sum7 = 0, sum30 = 0;
+          int count7 = 0, count30 = 0;
+          float yesterday = NAN;
+          for (int i = 0; i < 30; ++i) {
+            uint32_t key = id(gas_history_dates)[i];
+            if (key == 0) continue;
+            const int age = today - serial(key / 10000, (key / 100) % 100, key % 100);
+            if (age < 1 || age > 30) continue;
+            double v = id(gas_history_pulses)[i] * ${pulse_volume};
+            if (age == 1) yesterday = v;
+            if (age <= 7) { sum7 += v; ++count7; }
+            sum30 += v; ++count30;
+          }
+          id(gas_yesterday).publish_state(yesterday);
+          id(gas_avg_7).publish_state(count7 ? sum7 / count7 : NAN);
+          id(gas_avg_30).publish_state(count30 ? sum30 / count30 : NAN);
+          id(gas_avg_7_days).publish_state(count7);
+          id(gas_avg_30_days).publish_state(count30);
+          const uint32_t prev_month = now.month == 1 ? (now.year-1)*100u+12u : now.year*100u+now.month-1u;
+          const float prev_volume = id(gas_previous_month) == prev_month ? id(gas_previous_month_pulses) * ${pulse_volume} : NAN;
+          id(gas_last_month).publish_state(prev_volume);
+          id(gas_last_month_cost).publish_state(prev_volume * id(gas_conversion).state * id(gas_price).state + id(gas_base_price).state);
+
+          // Payments actually received are manually maintained. Planned payments
+          // are separate, so due dates do not masquerade as bank transactions.
+          const double paid = id(gas_paid_setting).state;
+          const double installments = id(gas_installments).state;
+          const double paid_count = std::min<double>(installments, id(gas_paid_count).state);
+          const double planned = payment > 0 ? payment * installments : NAN;
+          const double expected_payments = payment > 0 ? paid + (installments - paid_count) * payment : NAN;
+          id(gas_expected_payments).publish_state(expected_payments);
+          id(gas_paid).publish_state(paid);
+          id(gas_planned_payments).publish_state(planned);
+          // A real contract start and start meter reading are required.
+          int sy = 0, sm = 0, sd = 0;
+          char extra;
+          const std::string start = id(gas_bill_start_date).state;
+          const double baseline = id(gas_bill_start_meter).state;
+          const double meter = id(saved_pulses) * ${pulse_volume};
+          const bool valid_date = start.size() == 10 && start[4] == '-' && start[7] == '-' &&
+              sscanf(start.c_str(), "%4d-%2d-%2d%c", &sy, &sm, &sd, &extra) == 3 &&
+              sy >= 2000 && sy <= 2099 && sm >= 1 && sm <= 12 && sd >= 1 && sd <= days_in_month(sy,sm);
+          int first = 0, end = 0;
+          if (valid_date) {
+            first = serial(sy,sm,sd);
+            end = serial(sy+1,sm,std::min(sd,days_in_month(sy+1,sm)));
+          }
+          const double elapsed = today - first + day_fraction;
+          const bool bill_valid = valid_date && baseline >= 0 && meter + 0.00001 >= baseline &&
+              today >= first && today < end;
+          id(gas_bill_ready).publish_state(bill_valid);
+          if (!bill_valid) {
+            id(gas_alarm_forecast).publish_state(false);
+            id(gas_forecast_from_measurement).publish_state(false);
+            id(gas_bill_volume).publish_state(NAN);
+            id(gas_bill_energy).publish_state(NAN);
+            id(gas_bill_cost).publish_state(NAN);
+            id(gas_bill_balance).publish_state(NAN);
+            id(gas_forecast_energy).publish_state(NAN);
+            id(gas_forecast_cost).publish_state(NAN);
+            id(gas_forecast_balance).publish_state(NAN);
+            id(gas_forecast_payment).publish_state(NAN);
+            id(gas_bill_progress).publish_state(NAN);
+
+            return;
+          }
+          const double bill_volume = std::max(0.0, meter - baseline);
+          const double bill_energy = bill_volume * id(gas_conversion).state;
+          const double ratio = elapsed / (end - first);
+          const double annual_base = 12.0 * id(gas_base_price).state;
+          const double bill_cost = bill_energy * id(gas_price).state + annual_base * ratio;
+          id(gas_bill_volume).publish_state(bill_volume);
+          id(gas_bill_energy).publish_state(bill_energy);
+          id(gas_bill_cost).publish_state(bill_cost);
+          id(gas_bill_balance).publish_state(bill_cost - paid);
+          id(gas_bill_progress).publish_state(100.0 * ratio);
+
+          // Illustrative heating-season profile, not weather-normalized.
+          // Sum is 100; integrate per-day weights across billing-year boundaries.
+          const double weights[] = {17,15,13,8,4,2,2,2,4,8,11,14};
+          double observed_weight = 0.0, full_weight = 0.0;
+          int y = sy, m = sm;
+          for (int j = 0; j < 13; ++j) {
+            const int a = serial(y,m,1);
+            const int length = days_in_month(y,m);
+            const int b = a + length;
+            const double lower = std::max(a,first);
+            const double upper = std::min(b,end);
+            const double taken = std::max(0.0, std::min(upper,today + day_fraction)-lower);
+            full_weight += std::max(0.0,upper-lower)*weights[m-1]/length;
+            observed_weight += taken*weights[m-1]/length;
+            if (++m == 13) { m = 1; ++y; }
+          }
+          const double season_fraction = full_weight > 0 ? observed_weight / full_weight : 0;
+          const double historical = id(gas_expected_year_energy).state;
+          // Before enough data exists, use the historical estimate. Thereafter
+          // project the observed energy using the elapsed seasonal proportion.
+          const bool measurement_forecast = elapsed >= 30 && season_fraction >= 0.20;
+          id(gas_forecast_from_measurement).publish_state(measurement_forecast);
+          const double expected = !measurement_forecast && historical <= 0 ? NAN : std::max(bill_energy, measurement_forecast
+              ? bill_energy / season_fraction : historical);
+          const double expected_cost = expected * id(gas_price).state + annual_base;
+          const double expected_balance = expected_cost - expected_payments;
+          id(gas_forecast_energy).publish_state(expected);
+          id(gas_forecast_cost).publish_state(expected_cost);
+          id(gas_forecast_balance).publish_state(expected_balance);
+          id(gas_forecast_payment).publish_state(expected_cost / installments);
+          id(gas_alarm_forecast).publish_state(payment > 0 && std::isfinite(expected_balance) && id(gas_forecast_alarm_limit).state > 0 && expected_balance > id(gas_forecast_alarm_limit).state);
+
+sensor:
+  # Raw meter counts continuously; visible values publish at the configured interval.
+  - platform: pulse_meter
+    id: gas_pulse_meter
+    internal: true
+    pin:
+      number: ${reed_pin}
+      mode:
+        input: true
+        pullup: true
+      inverted: true
+    internal_filter_mode: PULSE
+    internal_filter: ${reed_filter}
+    timeout: 2min
+    filters:
+      - lambda: return x * 60.0 * ${pulse_volume};
+    total:
+      id: gas_raw_total
+      internal: true
+      on_raw_value:
+        then:
+          - lambda: |-
+              if (!id(counter_ready) || std::isnan(x)) return;
+              const uint32_t pulses = static_cast<uint32_t>(x);
+              const uint32_t previous = id(saved_pulses);
+              id(saved_pulses) = pulses;
+              if (pulses > previous) {
+                const uint32_t delta = pulses - previous;
+                id(gas_measured_pulses) += delta;
+                const uint32_t tick = millis();
+                const uint32_t gap = static_cast<uint32_t>(id(gas_flow_timeout).state * 1000.0f);
+                if (!id(gas_run_active) || tick - id(gas_last_pulse_ms) >= gap) {
+                  id(gas_run_active) = true;
+                  id(gas_run_elapsed_ms) = 0;
+                  id(gas_run_last_tick) = tick;
+                }
+                id(gas_last_pulse_ms) = tick;
+                const auto pulse_time = id(ha_time).utcnow();
+                id(gas_last_pulse_epoch) = pulse_time.is_valid() ? static_cast<uint32_t>(pulse_time.timestamp) : 0;
+                if (id(ha_time).now().is_valid()) {
+                  id(sync_day).execute();
+                  id(daily_pulses) += delta;
+                  id(yearly_pulses) += delta;
+                  id(monthly_pulses) += delta;
+                } else {
+                  id(unsynced_pulses) += delta;
+                }
+              }
+              ESP_LOGI("gas", "Zaehlerstand: %.2f m3 (%u Impulse)",
+                       pulses * ${pulse_volume}, static_cast<unsigned int>(pulses));
+
+  - platform: template
+    name: Gasverbrauch aktuell
+    id: gas_flow
+    device_class: volume_flow_rate
+    unit_of_measurement: 'm³/h'
+    accuracy_decimals: 3
+    state_class: measurement
+    update_interval: never
+
+  - platform: template
+    id: gas_total
+    name: Gaszählerstand
+    device_class: gas
+    state_class: total_increasing
+    unit_of_measurement: 'm³'
+    accuracy_decimals: 2
+    update_interval: never
+
+  - platform: template
+    id: gas_today
+    name: Gasverbrauch heute
+    device_class: gas
+    unit_of_measurement: 'm³'
+    accuracy_decimals: 2
+    update_interval: never
+
+  - platform: template
+    id: gas_energy_today
+    name: Gasenergie heute
+    device_class: energy
+    unit_of_measurement: kWh
+    accuracy_decimals: 2
+    update_interval: never
+
+  - platform: template
+    id: gas_cost_today
+    name: Gaskosten heute
+    device_class: monetary
+    unit_of_measurement: EUR
+    accuracy_decimals: 2
+    update_interval: never
+
+  - platform: template
+    id: gas_month
+    name: Gasverbrauch diesen Monat
+    device_class: gas
+    unit_of_measurement: 'm³'
+    accuracy_decimals: 2
+    update_interval: never
+
+  - platform: template
+    id: gas_energy_month
+    name: Gasenergie diesen Monat
+    device_class: energy
+    unit_of_measurement: kWh
+    accuracy_decimals: 2
+    update_interval: never
+
+  - platform: template
+    id: gas_cost_month
+    name: Gaskosten diesen Monat
+    device_class: monetary
+    unit_of_measurement: EUR
+    accuracy_decimals: 2
+    update_interval: never
+
+  - platform: template
+    id: gas_budget_remaining
+    name: Gas Restbudget diesen Monat
+    device_class: monetary
+    unit_of_measurement: EUR
+    accuracy_decimals: 2
+    update_interval: never
+
+  - platform: template
+    id: gas_year
+    name: Gasverbrauch dieses Jahr
+    device_class: gas
+    unit_of_measurement: 'm³'
+    accuracy_decimals: 2
+    update_interval: never
+
+  - platform: template
+    id: gas_energy_year
+    name: Gasenergie dieses Jahr
+    device_class: energy
+    unit_of_measurement: kWh
+    accuracy_decimals: 2
+    update_interval: never
+
+  - platform: template
+    id: gas_power
+    name: 'Gasleistung aktuell'
+    unit_of_measurement: 'kW'
+    accuracy_decimals: 2
+    update_interval: never
+    device_class: power
+    state_class: measurement
+
+  - platform: template
+    id: gas_cost_year
+    name: 'Gaskosten dieses Jahr'
+    unit_of_measurement: 'EUR'
+    accuracy_decimals: 2
+    update_interval: never
+    device_class: monetary
+
+  - platform: template
+    id: gas_yesterday
+    name: 'Gasverbrauch gestern'
+    unit_of_measurement: 'm³'
+    accuracy_decimals: 2
+    update_interval: never
+    device_class: gas
+
+  - platform: template
+    id: gas_last_month
+    name: 'Gasverbrauch letzter Monat'
+    unit_of_measurement: 'm³'
+    accuracy_decimals: 2
+    update_interval: never
+    device_class: gas
+
+  - platform: template
+    id: gas_last_month_cost
+    name: 'Gaskosten letzter Monat'
+    unit_of_measurement: 'EUR'
+    accuracy_decimals: 2
+    update_interval: never
+    device_class: monetary
+
+  - platform: template
+    id: gas_avg_7
+    name: 'Gas Tagesdurchschnitt 7 Tage'
+    unit_of_measurement: 'm³/d'
+    accuracy_decimals: 2
+    update_interval: never
+
+  - platform: template
+    id: gas_avg_30
+    name: 'Gas Tagesdurchschnitt 30 Tage'
+    unit_of_measurement: 'm³/d'
+    accuracy_decimals: 2
+    update_interval: never
+
+  - platform: template
+    id: gas_avg_7_days
+    name: 'Gas erfasste Tage 7 Tage'
+    unit_of_measurement: 'd'
+    accuracy_decimals: 0
+    update_interval: never
+    entity_category: diagnostic
+
+  - platform: template
+    id: gas_avg_30_days
+    name: 'Gas erfasste Tage 30 Tage'
+    unit_of_measurement: 'd'
+    accuracy_decimals: 0
+    update_interval: never
+    entity_category: diagnostic
+
+  - platform: template
+    id: gas_budget_percent
+    name: 'Gas Monatsbudget ausgeschöpft'
+    unit_of_measurement: '%'
+    accuracy_decimals: 1
+    update_interval: never
+
+  - platform: template
+    id: gas_bill_volume
+    name: 'Gasverbrauch Abrechnungszeitraum'
+    unit_of_measurement: 'm³'
+    accuracy_decimals: 2
+    update_interval: never
+    device_class: gas
+
+  - platform: template
+    id: gas_bill_energy
+    name: 'Gasenergie Abrechnungszeitraum'
+    unit_of_measurement: 'kWh'
+    accuracy_decimals: 2
+    update_interval: never
+    device_class: energy
+
+  - platform: template
+    id: gas_bill_cost
+    name: 'Gaskosten Abrechnungszeitraum'
+    unit_of_measurement: 'EUR'
+    accuracy_decimals: 2
+    update_interval: never
+    device_class: monetary
+
+  - platform: template
+    id: gas_paid
+    name: 'Gas geleistete Abschläge'
+    unit_of_measurement: 'EUR'
+    accuracy_decimals: 2
+    update_interval: never
+    device_class: monetary
+
+  - platform: template
+    id: gas_planned_payments
+    name: 'Gas geplante Jahresabschläge'
+    unit_of_measurement: 'EUR'
+    accuracy_decimals: 2
+    update_interval: never
+    device_class: monetary
+
+  - platform: template
+    id: gas_expected_payments
+    name: Gas erwartete Abschlagssumme
+    unit_of_measurement: EUR
+    device_class: monetary
+    accuracy_decimals: 2
+    update_interval: never
+
+  - platform: template
+    id: gas_bill_balance
+    name: 'Gas aktueller Abrechnungssaldo'
+    unit_of_measurement: 'EUR'
+    accuracy_decimals: 2
+    update_interval: never
+    device_class: monetary
+
+  - platform: template
+    id: gas_forecast_energy
+    name: 'Gas Jahresverbrauch Prognose'
+    unit_of_measurement: 'kWh'
+    accuracy_decimals: 2
+    update_interval: never
+    device_class: energy
+
+  - platform: template
+    id: gas_forecast_cost
+    name: 'Gas Jahreskosten Prognose'
+    unit_of_measurement: 'EUR'
+    accuracy_decimals: 2
+    update_interval: never
+    device_class: monetary
+
+  - platform: template
+    id: gas_forecast_balance
+    name: 'Gas Nachzahlung Prognose'
+    unit_of_measurement: 'EUR'
+    accuracy_decimals: 2
+    update_interval: never
+    device_class: monetary
+
+  - platform: template
+    id: gas_forecast_payment
+    name: 'Gas empfohlener Abschlag'
+    unit_of_measurement: 'EUR'
+    accuracy_decimals: 2
+    update_interval: never
+    device_class: monetary
+
+  - platform: template
+    id: gas_bill_progress
+    name: 'Gas Abrechnungszeitraum Fortschritt'
+    unit_of_measurement: '%'
+    accuracy_decimals: 1
+    update_interval: never
+
+  - platform: template
+    id: gas_accepted_pulses
+    name: 'Gas erfasste Reed Impulse seit V9'
+    unit_of_measurement: 'Impulse'
+    accuracy_decimals: 0
+    update_interval: never
+    entity_category: diagnostic
+    state_class: total_increasing
+
+  - platform: template
+    id: gas_continuous_hours
+    name: 'Gas durchgehende Verbrauchsdauer'
+    unit_of_measurement: 'h'
+    accuracy_decimals: 2
+    update_interval: never
+    device_class: duration
+    entity_category: diagnostic
+
+  - platform: wifi_signal
+    name: Gas WLAN Signal
+    id: gas_wifi_signal
+    update_interval: 5s
+    entity_category: diagnostic
+
+  - platform: uptime
+    name: Gas Betriebszeit
+    id: gas_uptime
+    update_interval: 5s
+    entity_category: diagnostic
+
+
+number:
+  - platform: template
+    id: gas_bill_start_meter
+    name: 'Gas Zählerstand Abrechnungsbeginn'
+    entity_category: config
+    unit_of_measurement: 'm³'
+    mode: box
+    min_value: -1
+    max_value: 99999
+    step: 0.01
+    optimistic: true
+    restore_value: true
+    initial_value: -1
+
+  - platform: template
+    id: gas_installments
+    name: 'Gas Abschläge pro Abrechnungsjahr'
+    entity_category: config
+    unit_of_measurement: 'Anzahl'
+    mode: box
+    min_value: 1
+    max_value: 12
+    step: 1
+    optimistic: true
+    restore_value: true
+    initial_value: 12
+
+  - platform: template
+    id: gas_paid_count
+    name: Gas Anzahl bereits gezahlter Abschläge
+    entity_category: config
+    unit_of_measurement: Anzahl
+    mode: box
+    min_value: 0
+    max_value: 12
+    step: 1
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+
+  - platform: template
+    id: gas_paid_setting
+    name: 'Gas bisher gezahlte Abschläge einstellen'
+    entity_category: config
+    unit_of_measurement: 'EUR'
+    mode: box
+    min_value: 0
+    max_value: 120000
+    step: 0.01
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+
+  - platform: template
+    id: gas_expected_year_energy
+    name: 'Gas Referenz Jahresverbrauch'
+    entity_category: config
+    unit_of_measurement: 'kWh'
+    mode: box
+    min_value: 0
+    max_value: 200000
+    step: 1
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+
+  - platform: template
+    id: gas_budget_warning_percent
+    name: 'Gas Budget Vorwarnung Schwelle'
+    entity_category: config
+    unit_of_measurement: '%'
+    mode: box
+    min_value: 0
+    max_value: 100
+    step: 1
+    optimistic: true
+    restore_value: true
+    initial_value: 80
+
+  - platform: template
+    id: gas_daily_limit
+    name: 'Gas Tagesverbrauch Alarmschwelle'
+    entity_category: config
+    unit_of_measurement: 'm³'
+    mode: box
+    min_value: 0
+    max_value: 999
+    step: 0.01
+    optimistic: true
+    restore_value: true
+    initial_value: 10
+
+  - platform: template
+    id: gas_continuous_limit
+    name: 'Gas Dauerverbrauch Alarmschwelle'
+    entity_category: config
+    unit_of_measurement: 'h'
+    mode: box
+    min_value: 0
+    max_value: 168
+    step: 0.1
+    optimistic: true
+    restore_value: true
+    initial_value: 3
+
+  - platform: template
+    id: gas_wifi_limit
+    name: 'Gas WLAN Alarmschwelle'
+    entity_category: config
+    unit_of_measurement: 'dBm'
+    mode: box
+    min_value: -110
+    max_value: -30
+    step: 1
+    optimistic: true
+    restore_value: true
+    initial_value: -80
+
+  - platform: template
+    id: gas_forecast_alarm_limit
+    name: 'Gas Prognose Nachzahlung Alarmschwelle'
+    entity_category: config
+    unit_of_measurement: 'EUR'
+    mode: box
+    min_value: 0
+    max_value: 10000
+    step: 0.01
+    optimistic: true
+    restore_value: true
+    initial_value: 50
+
+  - platform: template
+    id: gas_monthly_payment
+    name: Gas Abschlag pro Monat
+    entity_category: config
+    unit_of_measurement: EUR
+    mode: box
+    min_value: 0
+    max_value: 10000
+    step: 0.01
+    optimistic: true
+    restore_value: true
+    # Zero disables the budget alarm until a payment has been entered.
+    initial_value: 0
+
+  - platform: template
+    id: gas_month_calibration
+    name: Gas Monatsverbrauch einstellen
+    entity_category: config
+    unit_of_measurement: 'm³'
+    mode: box
+    min_value: 0
+    max_value: 99999
+    step: ${pulse_volume}
+    update_interval: 5s
+    lambda: |-
+      if (!id(ha_time).now().is_valid()) return NAN;
+      return id(monthly_pulses) * ${pulse_volume};
+    set_action:
+      - lambda: |-
+          if (!id(ha_time).now().is_valid()) {
+            ESP_LOGW("gas", "Monatsverbrauch erst nach Zeitsynchronisation einstellbar.");
+            return;
+          }
+          id(sync_day).execute();
+          id(monthly_pulses) = static_cast<uint32_t>(lround(x / ${pulse_volume}));
+          id(gas_month_calibration).publish_state(x);
+
+  - platform: template
+    id: gas_year_calibration
+    name: Gas Jahresverbrauch einstellen
+    entity_category: config
+    unit_of_measurement: 'm³'
+    mode: box
+    min_value: 0
+    max_value: 99999
+    step: ${pulse_volume}
+    update_interval: 5s
+    lambda: |-
+      if (!id(ha_time).now().is_valid()) return NAN;
+      return id(yearly_pulses) * ${pulse_volume};
+    set_action:
+      - lambda: |-
+          if (!id(ha_time).now().is_valid()) {
+            ESP_LOGW("gas", "Jahresverbrauch erst nach Zeitsynchronisation einstellbar.");
+            return;
+          }
+          id(sync_day).execute();
+          id(yearly_pulses) = static_cast<uint32_t>(lround(x / ${pulse_volume}));
+          id(gas_year_calibration).publish_state(x);
+
+  - platform: template
+    name: Gaszählerstand einstellen
+    id: gas_calibration
+    entity_category: config
+    unit_of_measurement: 'm³'
+    mode: box
+    min_value: 0
+    max_value: 99999
+    step: ${pulse_volume}
+    update_interval: 5s
+    lambda: 'return id(saved_pulses) * ${pulse_volume};'
+    set_action:
+      # Update the saved baseline BEFORE publishing the corrected pulse count.
+      # This keeps a meter calibration out of today's usage.
+      - lambda: 'id(saved_pulses) = static_cast<uint32_t>(lround(x / ${pulse_volume}));'
+      - pulse_meter.set_total_pulses:
+          id: gas_pulse_meter
+          value: !lambda 'return id(saved_pulses);'
+      - lambda: 'id(gas_calibration).publish_state(x);'
+
+  - platform: template
+    id: gas_base_price
+    name: Gas Grundpreis pro Monat
+    entity_category: config
+    unit_of_measurement: 'EUR/Monat'
+    mode: box
+    min_value: 0
+    max_value: 500
+    step: 0.01
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+
+  - platform: template
+    id: gas_price
+    name: Gas Arbeitspreis
+    entity_category: config
+    unit_of_measurement: 'EUR/kWh'
+    mode: box
+    min_value: 0
+    max_value: 5
+    step: 0.0001
+    optimistic: true
+    restore_value: true
+    initial_value: 0
+
+  - platform: template
+    id: gas_conversion
+    name: Gas Umrechnungsfaktor
+    entity_category: config
+    unit_of_measurement: 'kWh/m³'
+    mode: box
+    min_value: 1
+    max_value: 20
+    step: 0.001
+    optimistic: true
+    restore_value: true
+    initial_value: 10.0
+
+  - platform: template
+    id: gas_day_calibration
+    name: Gas Tagesverbrauch einstellen
+    entity_category: config
+    unit_of_measurement: 'm³'
+    mode: box
+    min_value: 0
+    max_value: 999
+    step: ${pulse_volume}
+    update_interval: 5s
+    lambda: |-
+      if (!id(ha_time).now().is_valid()) return NAN;
+      return id(daily_pulses) * ${pulse_volume};
+    set_action:
+      - lambda: |-
+          if (!id(ha_time).now().is_valid()) {
+            ESP_LOGW("gas", "Tagesverbrauch erst nach Zeitsynchronisation einstellbar.");
+            return;
+          }
+          id(sync_day).execute();
+          id(daily_pulses) = static_cast<uint32_t>(lround(x / ${pulse_volume}));
+          id(gas_day_calibration).publish_state(x);
+
+  - platform: template
+    id: gas_report_interval
+    name: Gas Meldeintervall
+    entity_category: config
+    unit_of_measurement: s
+    mode: box
+    min_value: 1
+    max_value: 60
+    step: 1
+    optimistic: true
+    restore_value: true
+    initial_value: 5
+
+  - platform: template
+    id: gas_flow_timeout
+    name: Gas Durchfluss Timeout
+    entity_category: config
+    unit_of_measurement: s
+    mode: box
+    min_value: 30
+    max_value: 900
+    step: 1
+    optimistic: true
+    restore_value: true
+    initial_value: 120
+    set_action:
+      - lambda: |-
+          id(gas_pulse_meter).set_timeout_us(static_cast<uint32_t>(x * 1000000.0f));
+
+# Connectivity and heartbeat are independent of the meter pulses.
+binary_sensor:
+  - platform: status
+    name: Online
+    id: gas_online
+    device_class: connectivity
+    entity_category: diagnostic
+
+  - platform: template
+    name: Gas Abschlag überschritten
+    id: gas_budget_exceeded
+    device_class: problem
+
+  - platform: template
+    id: gas_alarm_budget_warning
+    name: 'Gas Abschlag fast erreicht'
+    device_class: problem
+
+  - platform: template
+    id: gas_alarm_daily
+    name: 'Gas hoher Tagesverbrauch'
+    device_class: problem
+
+  - platform: template
+    id: gas_alarm_continuous
+    name: 'Gas Dauerverbrauch auffällig'
+    device_class: problem
+
+  - platform: template
+    id: gas_alarm_wifi
+    name: 'Gas WLAN schwach'
+    device_class: problem
+
+  - platform: template
+    id: gas_alarm_forecast
+    name: 'Gas Nachzahlung erwartet'
+    device_class: problem
+
+  - platform: template
+    id: gas_forecast_from_measurement
+    name: Gas Prognose aus Messwerten
+    entity_category: diagnostic
+
+  - platform: template
+    id: gas_bill_ready
+    name: 'Gas Abrechnung konfiguriert'
+
+
+text_sensor:
+  - platform: template
+    name: Heartbeat
+    id: gas_heartbeat
+    device_class: timestamp
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: |-
+      const auto now = id(ha_time).utcnow();
+      if (!now.is_valid()) return {};
+      return {now.strftime("%Y-%m-%dT%H:%M:%SZ")};
+
+  - platform: template
+    name: Gas Firmware Version
+    id: gas_firmware_version
+    entity_category: diagnostic
+    lambda: 'return {"9.0-public"};'
+    update_interval: 60s
+
+  - platform: version
+    name: Gas ESPHome Version
+    entity_category: diagnostic
+
+  - platform: wifi_info
+    ip_address:
+      name: Gas IP-Adresse
+      entity_category: diagnostic
+
+  - platform: template
+    name: Gas letzter Reed Impuls
+    id: gas_last_pulse
+    device_class: timestamp
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: |-
+      if (id(gas_last_pulse_epoch) == 0) return {};
+      const time_t stamp = static_cast<time_t>(id(gas_last_pulse_epoch));
+      struct tm utc = {};
+      if (!gmtime_r(&stamp, &utc)) return {};
+      char buf[32];
+      if (strftime(buf, sizeof(buf), "%Y-%m-%dT%H:%M:%SZ", &utc) == 0) return {};
+      return {std::string(buf)};
+
+text:
+  - platform: template
+    id: gas_bill_start_date
+    name: Gas Abrechnungsbeginn
+    entity_category: config
+    mode: text
+    min_length: 10
+    max_length: 10
+    optimistic: true
+    restore_value: true
+    initial_value: '2000-01-01'
+
+button:
+  - platform: restart
+    name: Gas Neustart
+    entity_category: diagnostic
