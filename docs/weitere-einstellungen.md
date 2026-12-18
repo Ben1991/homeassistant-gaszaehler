@@ -8,9 +8,9 @@ Diese Seite ergänzt die Grundinstallation. Du brauchst die folgenden Abschnitte
 
 Lade zuerst die Dateien aus dem Repository herunter und öffne am PC ein Terminal im entpackten Ordner. Alternativ kannst du die [grafische Installation in Home Assistant](../README.md#3-software-installieren) verwenden.
 
-[ESPHome installieren](https://esphome.io/install/getting-started/), vorzugsweise in einer virtuellen Python-Umgebung mit einer für die eingesetzte ESPHome-Version unterstützten Python-Version. Die ESP-IDF-Toolchain benötigt mehrere GB freien Speicherplatz; erster Build kann länger dauern.
+Installiere [ESPHome](https://esphome.io/install/getting-started/) am besten in einer virtuellen Python-Umgebung. Verwende eine Python-Version, die von deiner ESPHome-Version unterstützt wird. Plane mehrere GB freien Speicher für die ESP-IDF-Entwicklungswerkzeuge ein. Beim ersten Build kann das Herunterladen und Erstellen der Firmware länger dauern.
 
-Windows PowerShell (Beispiel mit Python 3.12, sofern von ESPHome unterstützt):
+Wenn du unter Windows arbeitest und deine ESPHome-Version Python 3.12 unterstützt, kannst du in PowerShell die folgenden Befehle verwenden. Bearbeite die Secrets-Datei nach dem Kopieren, bevor du mit den nächsten Befehlen fortfährst.
 
 ```powershell
 py -3.12 -m venv .venv
@@ -21,7 +21,7 @@ Copy-Item secrets.example.yaml secrets.yaml
 .\.venv\Scripts\python.exe -m esphome run gaszaehler.yaml --device COM3
 ```
 
-COM3 durch den im Gerätemanager angezeigten Port ersetzen. Unter Linux/macOS analog:
+Ersetze COM3 durch den USB-Port, den dir der Windows-Gerätemanager anzeigt. Unter Linux oder macOS gehst du entsprechend mit den folgenden Befehlen vor. Auch hier bearbeitest du die Secrets-Datei, bevor du die Firmware installierst.
 
 ```bash
 python3 -m venv .venv
@@ -32,9 +32,9 @@ cp secrets.example.yaml secrets.yaml
 .venv/bin/python -m esphome run gaszaehler.yaml --device /dev/ttyACM0
 ```
 
-Port unter Linux/macOS passend ermitteln (z. B. `/dev/ttyACM0` oder `/dev/cu.usbmodem…`), gegebenenfalls USB-Zugriffsrechte klären. Bei Bootloader-Problemen die BOOT-/RESET-Tastenfolge des eigenen Boards beachten. Keine fremden Firmware-Binaries verwenden.
+Ermittle unter Linux oder macOS den passenden USB-Port deiner Platine (z. B. `/dev/ttyACM0` oder `/dev/cu.usbmodem…`) und prüfe bei Bedarf die Zugriffsrechte für USB. Falls der ESP32 beim Flashen nicht in den Bootloader wechselt, folge der BOOT-/RESET-Tastenfolge aus der Dokumentation deines Boards. Verwende keine fremden Firmware-Dateien.
 
-Offizielle Dokumentation: [ESPHome Native API](https://esphome.io/components/api/), [OTA](https://esphome.io/components/ota/esphome/), [Pulse Meter](https://esphome.io/components/sensor/pulse_meter/).
+In der offiziellen ESPHome-Dokumentation kannst du auch nachlesen, wie die [Native API](https://esphome.io/components/api/), das [OTA-Update](https://esphome.io/components/ota/esphome/) und der [Impulszähler](https://esphome.io/components/sensor/pulse_meter/) funktionieren.
 
 ## Abrechnung und weitere Einstellungen
 
@@ -42,69 +42,69 @@ Für die Grundfunktion reicht der abgelesene Zählerstand. Die Kosten- und Jahre
 
 | Konfigurationsentität | Was eintragen? |
 |---|---|
-| Gaszählerstand einstellen | Aktueller physischer Zählerstand inklusive Nachkommastellen (m³), auf den Pulswert gerundet |
-| Gas Tagesverbrauch / Gas Monatsverbrauch / Gas Jahresverbrauch einstellen | Bisherigen Verbrauch im jeweiligen Kalenderzeitraum, wenn aus echten Aufzeichnungen bekannt (m³) |
-| Gas Grundpreis pro Monat | Monatlicher Grundpreis in EUR (jährlichen Betrag durch 12 teilen) |
-| Gas Arbeitspreis | EUR/kWh, z. B. 10 ct = 0,10 EUR |
-| Gas Umrechnungsfaktor | Brennwert × Zustandszahl aus aktueller Rechnung, in kWh/m³ (Standard 10 ist ein Platzhalter) |
-| Gas Abschlag pro Monat | Geplanter Abschlag in EUR; 0 deaktiviert Budgetalarm |
-| Gas Abschläge pro Abrechnungsjahr | Tatsächlich vertraglich vereinbarte Anzahl, z. B. 11 oder 12 |
-| Gas Abrechnungsbeginn | Startdatum des aktuellen Abrechnungsjahrs im Format JJJJ-MM-TT, z. B. 2026-01-15 |
-| Gas Zählerstand Abrechnungsbeginn | Zählerstand laut Rechnung/Vertrag zu diesem Datum; −1 deaktiviert Abrechnung |
-| Gas bisher gezahlte Abschläge einstellen | Tatsächlich in diesem Zeitraum gezahlte Summe |
-| Gas Anzahl bereits gezahlter Abschläge | Anzahl der bereits verbuchten Abschlagszahlungen |
-| Gas Referenz Jahresverbrauch | Historischer Jahresverbrauch in kWh, 0 bedeutet unbekannt |
-| Gas Meldeintervall | Sekunden (Standard 5) |
-| Gas Durchfluss Timeout | Maximales Zeitfenster ohne Impuls bis Durchfluss/Dauerverbrauch als beendet gelten (Standard 120 s) |
-| Alarmgrenzen | Vorwarnprozent, Tagesmenge, Dauer, WLAN-Signal, prognostizierte Nachzahlung; 0 deaktiviert mengen-/kostenbasierte optionale Warnungen |
+| Gaszählerstand einstellen | Lies den aktuellen mechanischen Zählerstand in m³ inklusive Nachkommastellen ab und runde ihn auf den Pulswert. |
+| Gas Tagesverbrauch / Gas Monatsverbrauch / Gas Jahresverbrauch einstellen | Trage den bisherigen Verbrauch des jeweiligen Kalenderzeitraums in m³ ein, sofern er aus echten Aufzeichnungen bekannt ist. |
+| Gas Grundpreis pro Monat | Trage den monatlichen Grundpreis in Euro ein. Falls er jährlich angegeben ist, teile ihn durch 12. |
+| Gas Arbeitspreis | Trage den Preis in EUR/kWh ein. 10 ct/kWh entsprechen beispielsweise 0,10 EUR/kWh. |
+| Gas Umrechnungsfaktor | Multipliziere Brennwert und Zustandszahl von deiner aktuellen Rechnung. Das Ergebnis in kWh/m³ ersetzt den Platzhalter 10. |
+| Gas Abschlag pro Monat | Trage deinen geplanten Abschlag in Euro ein. Wenn du 0 einstellst, wird der Budgetalarm deaktiviert. |
+| Gas Abschläge pro Abrechnungsjahr | Trage die Anzahl der vertraglich vereinbarten Abschläge ein, beispielsweise 11 oder 12. |
+| Gas Abrechnungsbeginn | Trage den Beginn des aktuellen Abrechnungsjahres im Format JJJJ-MM-TT ein, zum Beispiel 2026-01-15. |
+| Gas Zählerstand Abrechnungsbeginn | Trage den Zählerstand laut Rechnung oder Vertrag zu diesem Datum ein. Mit −1 deaktivierst du die Vertragsabrechnung. |
+| Gas bisher gezahlte Abschläge einstellen | Gib die Summe der tatsächlich in diesem Zeitraum gezahlten Abschläge ein. |
+| Gas Anzahl bereits gezahlter Abschläge | Trage ein, wie viele Abschläge im aktuellen Zeitraum bereits bezahlt wurden. |
+| Gas Referenz Jahresverbrauch | Übernimm den historischen Jahresverbrauch in kWh aus einer repräsentativen Jahresrechnung. Wenn du ihn nicht kennst, belasse den Wert bei 0. |
+| Gas Meldeintervall | Lege fest, in welchem Abstand der ESP32 Werte sendet. Der Standard sind fünf Sekunden. |
+| Gas Durchfluss Timeout | Lege fest, nach wie vielen Sekunden ohne Impuls der laufende Verbrauch als beendet gilt. Der Standard sind 120 Sekunden. |
+| Alarmgrenzen | Passe bei Bedarf die Grenzen für Vorwarnung, Tagesmenge, Dauer, WLAN-Signal und erwartete Nachzahlung an. Bei optionalen mengen- oder kostenbasierten Warnungen deaktiviert 0 die entsprechende Warnung. |
 
-Werkseinstellungen für Tarif, Abschlag und historische Jahresmenge sind neutral (0 EUR bzw. 0 kWh). Sie müssen persönlich gesetzt werden. Bei nicht bekanntem historischen Tages-/Monatsverbrauch keine Werte erfinden; die Messreihe beginnt mit der Installation. Eine Korrektur des Gesamtzählerstands ist kein neuer Verbrauch; HA-Langzeitstatistiken können einen Sprung allerdings als Verbrauch interpretieren – daher zuerst kalibrieren und erst dann dem Energiedashboard hinzufügen.
+Die Werkseinstellungen für Tarif, Abschlag und historische Jahresmenge sind neutral (0 EUR bzw. 0 kWh). Trage deshalb deine eigenen Angaben ein oder lass dich vom [Gasvertrag-Skill](../.agents/skills/gasvertrag-konfigurieren/SKILL.md) dabei unterstützen. Wenn du den bisherigen Tages- oder Monatsverbrauch nicht kennst, lass den entsprechenden Wert unverändert. Die Messreihe beginnt dann mit der Installation. Eine Korrektur des Gesamtzählerstands ist kein neuer Verbrauch, aber die Langzeitstatistik von Home Assistant kann einen Sprung als Verbrauch interpretieren. Stelle den korrekten Stand daher ein, bevor du den Sensor zum Energiedashboard hinzufügst.
 
 ### Hilfe zum Energiedashboard
 
-In HA **Energie → Konfiguration → Gas → Gaszähler hinzufügen** den kumulativen Sensor **Gaszählerstand** mit `device_class: gas`, `state_class: total_increasing` und `m³` auswählen. Nicht den aktuellen Durchfluss (m³/h) oder den täglich zurückgesetzten Sensor wählen. Statistiken können verzögert verfügbar sein.
+Öffne in Home Assistant **Energie → Konfiguration → Gas → Gaszähler hinzufügen** und wähle den fortlaufenden Sensor **Gaszählerstand** mit `device_class: gas`, `state_class: total_increasing` und der Einheit `m³`. Der aktuelle Durchfluss (m³/h) und der täglich zurückgesetzte Sensor sind dafür ungeeignet. Es kann etwas dauern, bis die Statistiken erscheinen.
 
-Bei einer Geräteklasse-Warnung den irrtümlich gewählten Sensor entfernen, den korrekten Gesamtzähler auswählen und unter Entwicklerwerkzeuge → Statistik etwaige Statistikfehler prüfen. Für einen festen Preis in EUR/m³ ist der Arbeitspreis in EUR/kWh mit dem Umrechnungsfaktor zu multiplizieren. Der Grundpreis wird in den Firmware-Kostensensoren separat berücksichtigt. Nicht die in EUR/kWh angegebene Zahl unverändert als EUR/m³ eintragen.
+Wenn du eine Geräteklasse-Warnung siehst, entferne den irrtümlich gewählten Sensor und füge den Gesamtzähler hinzu. Unter **Entwicklerwerkzeuge → Statistik** kannst du prüfen, ob es Statistikfehler gibt. Wenn du im Energiedashboard einen festen Preis in EUR/m³ verwenden möchtest, multipliziere den Arbeitspreis in EUR/kWh mit dem Umrechnungsfaktor. Die Firmware berücksichtigt den Grundpreis separat. Trage daher nicht einfach die Zahl aus der Rechnung unverändert als EUR/m³ ein.
 
 ## Warnungen und Offline-Erkennung
 
 ### Offline-Watchdog (optional, empfohlen)
 
-[Watchdog-Konfiguration](../homeassistant/packages/gaszaehler_watchdog.yaml) in den HA-Konfigurationsordner `packages/` kopieren. Falls noch keine [Packages](https://www.home-assistant.io/docs/configuration/packages/) aktiviert sind, in `configuration.yaml` ergänzen (vorhandenen `homeassistant:`-Block erweitern):
+Lade die [Watchdog-Konfiguration](../homeassistant/packages/gaszaehler_watchdog.yaml) herunter und kopiere sie in den Konfigurationsordner `packages/` von Home Assistant. Falls du die [Packages](https://www.home-assistant.io/docs/configuration/packages/) noch nicht aktiviert hast, ergänze in deiner `configuration.yaml` den folgenden Eintrag. Wenn ein `homeassistant:`-Block bereits existiert, erweitere diesen, statt einen zweiten Block anzulegen.
 
 ```yaml
 homeassistant:
   packages: !include_dir_named packages
 ```
 
-HA-Konfiguration prüfen, dann HA neu starten. Unter Helfern oder Entitäten:
+Prüfe deine Home-Assistant-Konfiguration und starte Home Assistant danach neu. Im Bereich der Helfer oder Entitäten erscheinen die neuen Einstellungen.
 
-- **Gas Watchdog Heartbeat Entität** auf die tatsächliche ID des ESPHome-Heartbeat-Sensors setzen (z. B. `sensor.gaszahler_heartbeat`; Beispiel, nicht blind übernehmen).
-- **Gas Watchdog Offline Schwelle** auf die gewünschte Zeit setzen; Minimum 60 s, sinnvoll deutlich länger als der Heartbeat-Takt.
-- **Gas Watchdog Letzter Kontakt**, **Sekunden seit Kontakt**, **Gas Watchdog Offline** in ein Dashboard aufnehmen.
+1. Trage bei **Gas Watchdog Heartbeat Entität** die tatsächliche ID deines ESPHome-Heartbeat-Sensors ein. Sie kann zum Beispiel `sensor.gaszahler_heartbeat` lauten, du musst aber die ID deines Gerätes verwenden.
+2. Lege in **Gas Watchdog Offline Schwelle** fest, nach wie vielen Sekunden ohne Heartbeat der Offline-Alarm ausgelöst werden soll. Du kannst mindestens 60 Sekunden einstellen. Die Schwelle sollte deutlich länger als das Heartbeat-Intervall sein.
+3. Füge bei Bedarf **Gas Watchdog Letzter Kontakt**, **Sekunden seit Kontakt** und **Gas Watchdog Offline** deinem Dashboard hinzu.
 
 Der Watchdog behält den letzten gültigen Zeitstempel auch bei Verbindungsverlust und prüft etwa alle fünf Sekunden. Sobald der ESP32 ausfällt, wird HA den Alarm auslösen, solange HA selbst läuft. Ein nie erreichter Sensor kann direkt als offline gelten. Ein ausgeschalteter HA-Server kann keine Nachricht verschicken.
 
 ### Push-Warnungen
 
-[Push-Automationsvorlage](../homeassistant/blueprints/automation/gaszaehler/gaszaehler_alarm_blueprint.yaml) in den gleichnamigen Unterordner unter der HA-Konfiguration kopieren und Blueprints neu laden (alternativ über HA aus GitHub importieren):
+Kopiere die [Push-Automationsvorlage](../homeassistant/blueprints/automation/gaszaehler/gaszaehler_alarm_blueprint.yaml) in den gleichnamigen Unterordner unter deiner Home-Assistant-Konfiguration und lade die Blueprints neu. Alternativ kannst du die folgende URL in Home Assistant als Blueprint importieren.
 
 ```text
 https://github.com/Ben1991/homeassistant-gaszaehler/blob/main/homeassistant/blueprints/automation/gaszaehler/gaszaehler_alarm_blueprint.yaml
 ```
 
-Unter **Einstellungen → Automatisierungen & Szenen → Blueprints** die Vorlage *Gaszähler V9 – Push-Warnungen* wählen, eine Automation erstellen, gewünschte Binärsensoren auswählen und den eigenen Benachrichtigungsdienst `notify.mobile_app_…` eintragen. Den exakten Dienst unter Entwicklerwerkzeuge → Aktionen prüfen. Alternativ eine native HA-Automation mit Zustandsauslöser auf `on` erstellen. HA Companion App und erlaubte Benachrichtigungen vorausgesetzt. [HA Push-Dokumentation](https://companion.home-assistant.io/docs/notifications/notifications-basic/).
+Öffne **Einstellungen → Automatisierungen & Szenen → Blueprints**. Wähle die Vorlage *Gaszähler V9 – Push-Warnungen* und erstelle eine Automation. Wähle die gewünschten Warnsensoren (Binärsensoren) aus und trage deinen Benachrichtigungsdienst `notify.mobile_app_…` ein. Den exakten Dienst findest du unter **Entwicklerwerkzeuge → Aktionen**. Du kannst alternativ selbst eine HA-Automation erstellen, die beim Wechsel eines Warnsensors auf `on` eine Nachricht sendet. Für Push-Nachrichten brauchst du die HA Companion App und musst Benachrichtigungen erlauben. Die [HA Push-Dokumentation](https://companion.home-assistant.io/docs/notifications/notifications-basic/) erklärt die Einrichtung.
 
 | Warnung | Standard |
 |---|---|
-| Abschlag fast erreicht / überschritten | 80 % / über 100 % des eingestellten Abschlags |
-| Hoher Tagesverbrauch | über 10 m³ |
-| Dauerverbrauch auffällig | ab 3 h wiederholter Impulse ohne Timeout-Pause |
-| WLAN schwach | unter −80 dBm |
-| Nachzahlung erwartet | über 50 EUR prognostizierte Differenz |
-| Offline | 60 s seit Heartbeat (HA-Watchdog) |
+| Abschlag fast erreicht / überschritten | Ab 80 % erhältst du eine Vorwarnung. Bei mehr als 100 % wird die Überschreitung gemeldet. |
+| Hoher Tagesverbrauch | Die Warnung wird bei mehr als 10 m³ am Tag aktiv. |
+| Dauerverbrauch auffällig | Die Warnung wird bei mindestens drei Stunden wiederkehrender Impulse ohne längere Unterbrechung aktiv. |
+| WLAN schwach | Die Warnung wird unter −80 dBm aktiv. |
+| Nachzahlung erwartet | Die Warnung wird bei einer prognostizierten Nachzahlung von mehr als 50 EUR aktiv. |
+| Offline | Der HA-Watchdog meldet den Ausfall nach 60 Sekunden ohne Heartbeat. |
 
-Nur gewünschte Warnsensoren auswählen. Eine erneute Aktivierung, auch nach Neustart/Verbindungsverlust, kann erneut benachrichtigen. Zum Test eine Budgetgrenze vorübergehend reduzieren und danach wieder korrekt setzen. Keine sicherheitsrelevanten Tests an der Gasanlage vornehmen.
+Wähle nur die Warnsensoren aus, für die du tatsächlich Nachrichten bekommen möchtest. Wenn ein Sensor erneut aktiv wird, etwa nach einem Neustart oder Verbindungsverlust, kann Home Assistant erneut benachrichtigen. Um die Automation zu testen, kannst du vorübergehend eine Budgetgrenze reduzieren und sie anschließend wieder korrekt einstellen. Führe keine sicherheitsrelevanten Tests an der Gasanlage durch.
 
 ## Wie werden Verbrauch und Kosten berechnet?
 
@@ -117,19 +117,19 @@ Verbrauchskosten = kWh × EUR/kWh
 Monatskosten = bisherige Verbrauchskosten + voller Monatsgrundpreis
 ```
 
-Gasleistung ist zugeführte Brennstoffenergie, nicht abgegebene Wärmeleistung. Bei wenigen Impulsen kann der berechnete Durchfluss stärker schwanken oder verspätet auf Null wechseln. Tageskosten verwenden den anteiligen Grundpreis; Jahres-/Vertragskosten rechnen bis zum aktuellen Zeitpunkt anteilig. Monatskosten enthalten vom ersten Tag an den ganzen Grundpreis (Budgetperspektive).
+Die angezeigte Gasleistung beschreibt die zugeführte Brennstoffenergie. Sie gibt nicht an, wie viel Wärme die Heizung tatsächlich abgibt. Bei wenigen Impulsen kann der berechnete Durchfluss stärker schwanken oder erst mit Verzögerung auf null zurückgehen. Für die Tages-, Jahres- und Vertragskosten berücksichtigt die Firmware den Grundpreis anteilig bis zum aktuellen Zeitpunkt. Die Monatskosten enthalten bereits am ersten Tag den vollen Monatsgrundpreis, damit du weißt, wie viel von deinem Budget noch verfügbar ist.
 
-Alle Kostensensoren sind Schätzungen zum aktuell hinterlegten Tarif; Tarifänderungen rechnen die angezeigte Menge mit neuen Preisen, sie bilden keine historische Preisstaffel ab. Abschlag ist eine Zahlung, kein Verbrauch. Wintermonate können den Abschlag übersteigen, ohne dass eine Jahresnachzahlung entsteht.
+Die Kostensensoren berechnen Schätzwerte zum jeweils hinterlegten Tarif. Wenn du den Tarif änderst, werden die angezeigten Verbrauchsmengen mit den neuen Preisen berechnet. Frühere Preiszeiträume werden dabei nicht separat abgerechnet. Der Abschlag ist eine Zahlung an den Versorger. Deshalb können die Verbrauchskosten im Winter den Abschlag übersteigen, ohne dass am Jahresende eine Nachzahlung entsteht.
 
 Der Abrechnungszeitraum umfasst ein Jahr ab dem eingegebenen Startdatum. Verbrauch ergibt sich aus der Differenz des aktuellen physischen Zählerstands zum Startwert. Der saisonale Schätzwert nutzt ein vereinfachtes Monatsprofil (keine Wetterdaten). Solange weniger als 30 Tage bzw. weniger als 20 % des modellierten Jahresverbrauchs vergangen sind, verwendet die Firmware den eingetragenen historischen Jahresverbrauch. Ohne Referenz bleibt die Prognose bis zu ausreichenden Daten unbekannt. Später wird der bereits erfasste Verbrauch saisonal hochgerechnet. Prognostizierter Saldo = erwartete Jahreskosten − (bereits gezahlte Summe + verbleibende Anzahl geplanter Abschläge × aktueller Abschlag). Positive Werte bedeuten erwartete Nachzahlung, negative Erstattung.
 
-Bei einer neuen Rechnung Startdatum, Startzählerstand, gezahlte Summe und Anzahl der Zahlungen aktualisieren; die Firmware gibt nach Ablauf des vorherigen Zeitraums keine neue Vertragsprognose aus, bis die Daten neu gesetzt sind. Kalenderjahres-, Monats- und Tageszähler wechseln dagegen automatisch (Europe/Berlin).
+Wenn eine neue Rechnung beginnt, aktualisiere das Startdatum, den Startzählerstand, die gezahlte Summe und die Anzahl der Zahlungen. Nach Ablauf des vorherigen Zeitraums zeigt die Firmware erst dann wieder eine Vertragsprognose an, wenn du diese Daten neu gesetzt hast. Die Zähler für das Kalenderjahr, den Monat und den Tag wechseln automatisch in der Zeitzone Europe/Berlin.
 
-Die gespeicherten Impulse zählen unabhängig vom 5-s-Meldetakt weiter, solange der ESP32 läuft. Beim Stromausfall gehen während des Ausfalls alle echten Impulse verloren; zusätzlich können noch nicht in Flash gesicherte Impulse verloren gehen (Schreibintervall aktuell 1 min). Nach Neustart ohne gültige Uhrzeit lassen sich Impulse nicht sicher einem Kalendertag zuordnen; ausstehende Impulse werden bei Zeitsynchronisation dem dann aktuellen Zeitabschnitt zugerechnet. Historische Vergleiche entstehen erst im Betrieb; fehlende Tage sind keine gemessenen Nulltage. Teiltage nach Installation oder Ausfällen können Mittelwerte verzerren. Regelmäßig mit dem mechanischen Zähler abgleichen.
+Solange der ESP32 läuft, zählt er unabhängig von seinem fünfsekündigen Meldeintervall jeden erkannten Impuls. Bei einem Stromausfall kann er keine Impulse erfassen. Zusätzlich können Impulse verloren gehen, die noch nicht im Flash-Speicher gesichert waren, denn die Firmware schreibt derzeit einmal pro Minute. Wenn der ESP32 nach einem Neustart keine gültige Uhrzeit kennt, kann er Impulse keinem Kalendertag sicher zuordnen. Sobald die Uhrzeit synchronisiert ist, rechnet er die ausstehenden Impulse dem dann aktuellen Zeitabschnitt zu. Historische Vergleiche entstehen erst während des Betriebs. Fehlende Tage sind keine gemessenen Nulltage und unvollständige Tage nach Installation oder Ausfällen können Mittelwerte verzerren. Vergleiche die Werte deshalb regelmäßig mit dem mechanischen Zähler.
 
 ## Updates und Datensicherung
 
-OTA-Update: aktuelle YAML herunterladen und mit eigenen Anpassungen, Board, Pulsgröße und unveränderten Secrets zusammenführen. Im ESPHome Device Builder **Install → Wirelessly** oder per CLI:
+Lade für ein OTA-Update die aktuelle YAML-Datei herunter. Übernimm deine bisherigen Anpassungen, die Board-Einstellungen, die Pulsgröße und deine unveränderten Secrets. Starte das Update im ESPHome Device Builder über **Install → Wirelessly** oder verwende die folgenden Befehle in der Kommandozeile.
 
 ```shell
 esphome config gaszaehler.yaml
@@ -137,31 +137,31 @@ esphome run gaszaehler.yaml --device gaszaehler.local
 esphome logs gaszaehler.yaml --device gaszaehler.local
 ```
 
-In einer virtuellen Umgebung entweder aktivieren oder wie oben `python -m esphome` verwenden. Wenn mDNS nicht erreichbar ist, echte IP aus Router/Logs verwenden. OTA nicht unterbrechen, anschließend Logs/Heartbeat und Zählerstand kontrollieren. Vor Updates Anfangs-/Endzählerstände und HA-Konfiguration sichern. Normale OTA-Updates löschen die persistenten Daten üblicherweise nicht. Vollständiges Flash-Löschen setzt die Zählhistorie zurück. Prototypen ohne API-/OTA-Schutz können beim ersten Wechsel auf diese öffentliche, geschützte Version eine USB-Installation benötigen; danach HA ggf. mit neuem API-Schlüssel verbinden.
+Aktiviere gegebenenfalls deine virtuelle Python-Umgebung oder nutze wie oben `python -m esphome`. Falls der Name `gaszaehler.local` nicht erreichbar ist, verwende stattdessen die echte IP-Adresse aus dem Router oder den Logs. Sichere vor dem Update die Anfangs- und Endzählerstände sowie die Home-Assistant-Konfiguration. Unterbrich das Update nicht und kontrolliere danach Logs, Heartbeat und Zählerstand. Normale OTA-Updates löschen die gespeicherten Daten üblicherweise nicht. Ein vollständiges Löschen des Flash-Speichers setzt dagegen die Zählhistorie zurück. Falls du zuvor einen Prototyp ohne API- oder OTA-Schutz verwendet hast, benötigst du beim Wechsel auf diese öffentliche Version möglicherweise eine USB-Installation. Verbinde Home Assistant anschließend gegebenenfalls mit dem neuen API-Schlüssel.
 
 ## Fehlerbehebung
 
 | Problem | Prüfen / Lösung |
 |---|---|
-| Kein COM-Port | Datenkabel, anderen USB-Port, Gerätemanager / USB-Rechte prüfen. |
-| Compilerfehler / fehlende Dateien | Freien Speicher prüfen. `esphome clean gaszaehler.yaml` und erneut bauen; bei beschädigter Toolchain nur betroffenen Toolchain-Cache neu installieren, nicht wahllos Dateien löschen. |
-| Upload fehlgeschlagen | Richtigen Port wählen, serielle Logs anderer Programme schließen; BOOT/RESET laut Board-Dokumentation, ggf. USB statt OTA. |
-| WLAN Authentication Failed | SSID/Passwort inklusive Leerzeichen prüfen; 2,4 GHz, Empfang und WLAN-Sicherheit prüfen. |
-| HA findet Gerät nicht | IP über Router/Logs, TCP 6053 im lokalen Netz, API-Schlüssel und HA-Integration prüfen. Kein Portforwarding ins Internet. |
-| Kein Impuls auf der Werkbank | GPIO4/Pinbelegung, Pull-up, passiven NO-Kontakt und Durchgang prüfen; Magnet nur fern vom Gaszähler testen. |
-| Prüftest okay, Zähler liefert keine Impulse | Normale Änderung der Ziffern abwarten, Sensorposition und Zählwerkkompatibilität nach Hersteller prüfen; keine Plombe öffnen. |
-| Zu viele/zu wenige Impulse | Aufdruck des Pulswerts gegen Konfiguration vergleichen, Kontaktprellen, Wackelkontakt oder Signalstörungen untersuchen. Filtergröße nur auf der Werkbank bzw. nach Prüfung passender Signalzeiten anpassen. |
-| „Vor Stunden“ bei HA-Entität | Kann letzte Wertänderung bedeuten, nicht Kommunikationsausfall. Heartbeat und HA-Watchdog ansehen. |
-| Tages-/Monatswerte unbekannt | HA-Verbindung und Uhrzeitsynchronisation prüfen. |
-| Falsche Kosten | EUR statt Cent, Grundpreis pro Monat, Brennwert × Zustandszahl, Pulsgröße und Startwerte prüfen. |
-| Prognose fehlt | Vertragsdatum, Startzählerstand, Referenzverbrauch und Abschlag prüfen; nach Vertragsablauf neu einstellen. |
-| Offline-Alarm trotz WLAN | Heartbeat-Entitäts-ID, letzte Zeit, HA-Zeitzone, API und Watchdog-Schwelle prüfen. |
+| Kein COM-Port | Prüfe, ob dein Kabel Daten überträgt, probiere einen anderen USB-Port und kontrolliere den Gerätemanager bzw. die USB-Zugriffsrechte. |
+| Compilerfehler / fehlende Dateien | Prüfe zuerst den freien Speicher und die konkrete Fehlermeldung. Bei einem beschädigten Build kannst du `esphome clean gaszaehler.yaml` ausführen und erneut bauen. Installiere bei einer beschädigten Toolchain nur die betroffenen Komponenten neu, statt wahllos Dateien zu löschen. |
+| Upload fehlgeschlagen | Wähle den richtigen Port und schließe andere Programme, die ihn verwenden. Beachte die BOOT-/RESET-Tastenfolge deines Boards und probiere gegebenenfalls USB statt OTA. |
+| WLAN Authentication Failed | Kontrolliere WLAN-Name und Passwort einschließlich Leerzeichen sowie das 2,4-GHz-Netz, den Empfang und die WLAN-Sicherheit. |
+| HA findet Gerät nicht | Suche die IP im Router oder in den Logs und prüfe TCP-Port 6053 im lokalen Netz, den API-Schlüssel und die HA-Integration. Leite den Port nicht ins Internet weiter. |
+| Kein Impuls auf der Werkbank | Prüfe den GPIO4-Anschluss, den Pull-up, den passiven NO-Kontakt und den Durchgang. Teste mit einem Magneten ausschließlich fern vom Gaszähler. |
+| Prüftest okay, Zähler liefert keine Impulse | Warte auf die normale Änderung der Ziffern und vergleiche die Sensorposition und Zählwerksvariante mit der Herstellerdokumentation. Öffne keine Plombe. |
+| Zu viele/zu wenige Impulse | Vergleiche den Pulswert am Zähler mit der Konfiguration und suche nach Wackelkontakten, Kontaktprellen oder Signalstörungen. Ändere die Filtergröße nur auf der Werkbank nach Prüfung der Signalzeiten. |
+| „Vor Stunden“ bei HA-Entität | Diese Anzeige kann bedeuten, dass sich der Messwert zuletzt vor Stunden geändert hat. Prüfe deshalb den Heartbeat und den HA-Watchdog. |
+| Tages-/Monatswerte unbekannt | Prüfe die HA-Verbindung und ob die Uhrzeit synchronisiert ist. |
+| Falsche Kosten | Kontrolliere EUR statt Cent, den monatlichen Grundpreis, den Umrechnungsfaktor aus Brennwert und Zustandszahl sowie die Pulsgröße und Startwerte. |
+| Prognose fehlt | Prüfe das Vertragsdatum, den Startzählerstand, den Referenzverbrauch und den Abschlag. Stelle die Werte nach Vertragsablauf neu ein. |
+| Offline-Alarm trotz WLAN | Prüfe die tatsächliche Heartbeat-Entitäts-ID, den letzten Kontakt, die HA-Zeitzone, die API-Verbindung und die eingestellte Watchdog-Schwelle. |
 
 Für dauerhaften Betrieb empfiehlt sich eine stabile Versorgung und gute WLAN-Verbindung. Weder ESPHome noch HA benötigen für das Auslesen eine Cloud; Push-Nachrichten können je nach Mobile-App-Konfiguration Internetzugriff verwenden.
 
 ### Bei Störungen am Reedkontakt
 
-Bei störanfälligen langen Leitungen kann ein Pull-up-Widerstand von 4,7–10 kΩ zwischen GPIO4 und 3,3 V helfen. Nur auf der Werkbank, stromlos und fern von der Gasanlage anschließen. Mit einem Multimeter am nicht angeschlossenen Kontakt prüfen: ohne Testmagnet offen, bei Annäherung geschlossen. Kein Fremdspannungssignal am ESP32 anschließen.
+Bei störanfälligen langen Leitungen kann ein Pull-up-Widerstand von 4,7–10 kΩ zwischen GPIO4 und 3,3 V helfen. Schließe ihn ausschließlich auf der Werkbank stromlos und fern von der Gasanlage an. Mit einem Multimeter kannst du den nicht angeschlossenen Kontakt prüfen. Ohne Testmagnet muss der Schließerkontakt offen sein, bei Annäherung muss er sich schließen. Schließe kein Fremdspannungssignal am ESP32 an.
 
 Für alle Montagearbeiten gilt der [Sicherheitshinweis der Einsteigeranleitung](../README.md#wichtig-sicherheit).
 
