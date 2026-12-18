@@ -229,6 +229,8 @@ Bei Stromausfall verpasst der Leser Impulse; auch bei einem unerwarteten Neustar
 
 ## Feedback und Lizenz
 
+Bei Codeänderungen prüft die [automatische ESPHome-CI](https://github.com/Ben1991/homeassistant-gaszaehler/actions/workflows/ci.yml) beide unterstützten Pulsgrößen und kompiliert die Firmware. Dazu verwendet sie eine festgelegte ESPHome-Version und fiktive Zugangsdaten. Die Prüfung ersetzt keinen Test am echten Zähler. Dependabot schlägt Updates für die CI-Abhängigkeiten vor.
+
 Für die Weiterentwicklung mit KI-Assistenten enthält das Repository eine [AGENTS.md](AGENTS.md) mit Projektregeln und Hinweisen zur Prüfung von Änderungen.
 
 Wenn du den Leser an einem anderen Zählermodell ausprobiert hast, freue ich mich über deine Erfahrungen in den [GitHub Issues](https://github.com/Ben1991/homeassistant-gaszaehler/issues). Nenne dabei bitte den Zählertyp, den Pulswert, die ESPHome-Version und gegebenenfalls anonymisierte Logs. Poste keine Seriennummern, Adressen, Passwörter oder privaten Vertragsdaten.
