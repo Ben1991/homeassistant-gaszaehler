@@ -10,3 +10,7 @@ secrets.yaml
 *.log
 __pycache__/
 .venv/
+
+# Private contract data and local configuration
+.private/
+gaszaehler-local.yaml
