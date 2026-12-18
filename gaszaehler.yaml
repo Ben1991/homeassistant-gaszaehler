@@ -1098,7 +1098,7 @@ text_sensor:
     entity_category: diagnostic
     update_interval: 5s
     lambda: |-
-      const auto now = id(ha_time).utcnow();
+      auto now = id(ha_time).utcnow();
       if (!now.is_valid()) return {};
       return {now.strftime("%Y-%m-%dT%H:%M:%SZ")};
 
@@ -1106,7 +1106,7 @@ text_sensor:
     name: Gas Firmware Version
     id: gas_firmware_version
     entity_category: diagnostic
-    lambda: 'return {"9.0-public"};'
+    lambda: 'return {"9.1-public"};'
     update_interval: 60s
 
   - platform: version
