@@ -10,23 +10,23 @@ Lade zuerst die Dateien aus dem Repository herunter und öffne am PC ein Termina
 
 Installiere [ESPHome](https://esphome.io/install/getting-started/) am besten in einer virtuellen Python-Umgebung. Verwende eine Python-Version, die von deiner ESPHome-Version unterstützt wird. Plane mehrere GB freien Speicher für die ESP-IDF-Entwicklungswerkzeuge ein. Beim ersten Build kann das Herunterladen und Erstellen der Firmware länger dauern.
 
-Wenn du unter Windows arbeitest und deine ESPHome-Version Python 3.12 unterstützt, kannst du in PowerShell die folgenden Befehle verwenden. Bearbeite die Secrets-Datei nach dem Kopieren, bevor du mit den nächsten Befehlen fortfährst.
+Wenn du unter Windows arbeitest und deine ESPHome-Version Python 3.12 unterstützt, kannst du in PowerShell die folgenden Befehle verwenden. Erstelle die Secrets-Datei nur, wenn sie noch nicht existiert; vorhandene Zugangsdaten nicht überschreiben. Bearbeite sie vor den folgenden Befehlen. Schließe bei der Erstinstallation nur den einzelnen, unverdrahteten ESP32 über USB an.
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install esphome
-Copy-Item secrets.example.yaml secrets.yaml
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (!(Test-Path secrets.yaml)) { Copy-Item secrets.example.yaml secrets.yaml }
 # secrets.yaml bearbeiten
 .\.venv\Scripts\python.exe -m esphome config gaszaehler.yaml
 .\.venv\Scripts\python.exe -m esphome run gaszaehler.yaml --device COM3
 ```
 
-Ersetze COM3 durch den USB-Port, den dir der Windows-Gerätemanager anzeigt. Unter Linux oder macOS gehst du entsprechend mit den folgenden Befehlen vor. Auch hier bearbeitest du die Secrets-Datei, bevor du die Firmware installierst.
+Ersetze COM3 durch den USB-Port, den dir der Windows-Gerätemanager anzeigt. Alternativ liste die Ports in PowerShell mit `[System.IO.Ports.SerialPort]::GetPortNames()` vor und nach dem Anstecken auf. Unter Linux oder macOS gehst du entsprechend mit den folgenden Befehlen vor. Auch hier bearbeitest du die Secrets-Datei, bevor du die Firmware installierst.
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install esphome
-cp secrets.example.yaml secrets.yaml
+.venv/bin/python -m pip install -r requirements.txt
+test -e secrets.yaml || cp secrets.example.yaml secrets.yaml
 # secrets.yaml bearbeiten
 .venv/bin/python -m esphome config gaszaehler.yaml
 .venv/bin/python -m esphome run gaszaehler.yaml --device /dev/ttyACM0
@@ -58,7 +58,7 @@ Für die Grundfunktion reicht der abgelesene Zählerstand. Die Kosten- und Jahre
 | Gas Durchfluss Timeout | Lege fest, nach wie vielen Sekunden ohne Impuls der laufende Verbrauch als beendet gilt. Der Standard sind 120 Sekunden. |
 | Alarmgrenzen | Passe bei Bedarf die Grenzen für Vorwarnung, Tagesmenge, Dauer, WLAN-Signal und erwartete Nachzahlung an. Bei optionalen mengen- oder kostenbasierten Warnungen deaktiviert 0 die entsprechende Warnung. |
 
-Die Werkseinstellungen für Tarif, Abschlag und historische Jahresmenge sind neutral (0 EUR bzw. 0 kWh). Trage deshalb deine eigenen Angaben ein oder lass dich vom [Gasvertrag-Skill](../.agents/skills/gasvertrag-konfigurieren/SKILL.md) dabei unterstützen. Wenn du den bisherigen Tages- oder Monatsverbrauch nicht kennst, lass den entsprechenden Wert unverändert. Die Messreihe beginnt dann mit der Installation. Eine Korrektur des Gesamtzählerstands ist kein neuer Verbrauch, aber die Langzeitstatistik von Home Assistant kann einen Sprung als Verbrauch interpretieren. Stelle den korrekten Stand daher ein, bevor du den Sensor zum Energiedashboard hinzufügst.
+Die Werkseinstellungen für Tarif, Abschlag und historische Jahresmenge sind neutral (0 EUR bzw. 0 kWh). Trage deshalb deine eigenen Angaben ein oder lass dich vom [Gasvertrag-Skill](../.agents/skills/gasvertrag-konfigurieren/SKILL.md) dabei unterstützen. Wenn du den bisherigen Tages-, Monats- oder Jahresverbrauch nicht kennst, trage keine geschätzten historischen Mengen ein. Passe bei einer frischen Installation nach dem Werkbanktest die drei Periodenwerte separat an die tatsächlich bekannten Mengen an; der Gesamtzählerabgleich allein entfernt Testimpulse dort nicht. Die Messreihe beginnt dann mit der Installation. Eine Korrektur des Gesamtzählerstands ist kein neuer Verbrauch, aber die Langzeitstatistik von Home Assistant kann einen Sprung als Verbrauch interpretieren. Stelle den korrekten Stand daher ein, bevor du den Sensor zum Energiedashboard hinzufügst.
 
 ### Hilfe zum Energiedashboard
 
@@ -148,7 +148,7 @@ Aktiviere gegebenenfalls deine virtuelle Python-Umgebung oder nutze wie oben `py
 | Upload fehlgeschlagen | Wähle den richtigen Port und schließe andere Programme, die ihn verwenden. Beachte die BOOT-/RESET-Tastenfolge deines Boards und probiere gegebenenfalls USB statt OTA. |
 | WLAN Authentication Failed | Kontrolliere WLAN-Name und Passwort einschließlich Leerzeichen sowie das 2,4-GHz-Netz, den Empfang und die WLAN-Sicherheit. |
 | HA findet Gerät nicht | Suche die IP im Router oder in den Logs und prüfe TCP-Port 6053 im lokalen Netz, den API-Schlüssel und die HA-Integration. Leite den Port nicht ins Internet weiter. |
-| Kein Impuls auf der Werkbank | Prüfe den GPIO4-Anschluss, den Pull-up, den passiven NO-Kontakt und den Durchgang. Teste mit einem Magneten ausschließlich fern vom Gaszähler. |
+| Kein Impuls auf der Werkbank | Gehe zuerst die [Messanleitung A–D](messanleitung.md) durch. Prüfe den GPIO4-Anschluss, den Pull-up, den passiven NO-Kontakt und den Durchgang. Teste mit einem Magneten ausschließlich fern vom Gaszähler. |
 | Prüftest okay, Zähler liefert keine Impulse | Warte auf die normale Änderung der Ziffern und vergleiche die Sensorposition und Zählwerksvariante mit der Herstellerdokumentation. Öffne keine Plombe. |
 | Zu viele/zu wenige Impulse | Vergleiche den Pulswert am Zähler mit der Konfiguration und suche nach Wackelkontakten, Kontaktprellen oder Signalstörungen. Ändere die Filtergröße nur auf der Werkbank nach Prüfung der Signalzeiten. |
 | „Vor Stunden“ bei HA-Entität | Diese Anzeige kann bedeuten, dass sich der Messwert zuletzt vor Stunden geändert hat. Prüfe deshalb den Heartbeat und den HA-Watchdog. |
@@ -161,7 +161,7 @@ Für dauerhaften Betrieb empfiehlt sich eine stabile Versorgung und gute WLAN-Ve
 
 ### Bei Störungen am Reedkontakt
 
-Bei störanfälligen langen Leitungen kann ein Pull-up-Widerstand von 4,7–10 kΩ zwischen GPIO4 und 3,3 V helfen. Schließe ihn ausschließlich auf der Werkbank stromlos und fern von der Gasanlage an. Mit einem Multimeter kannst du den nicht angeschlossenen Kontakt prüfen. Ohne Testmagnet muss der Schließerkontakt offen sein, bei Annäherung muss er sich schließen. Schließe kein Fremdspannungssignal am ESP32 an.
+Die Standardverdrahtung braucht keinen zusätzlichen Widerstand. Erst wenn die [Messanleitung](messanleitung.md) auf der Werkbank durchgeführt wurde und Signalstörungen fachkundig bestätigt wurden, kann bei störanfälligen langen Leitungen ein Pull-up-Widerstand von 4,7–10 kΩ zwischen GPIO4 und 3,3 V helfen. Schließe ihn ausschließlich auf der Werkbank stromlos und fern von der Gasanlage an. Wiederhole nach einer Änderung sämtliche Werkbankprüfungen. Mit einem Multimeter kannst du den nicht angeschlossenen Kontakt prüfen. Ohne Testmagnet muss der Schließerkontakt offen sein, bei Annäherung muss er sich schließen. Schließe kein Fremdspannungssignal am ESP32 an.
 
 Für alle Montagearbeiten gilt der [Sicherheitshinweis der Einsteigeranleitung](../README.md#wichtig-sicherheit).
 
