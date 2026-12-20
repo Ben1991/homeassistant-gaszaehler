@@ -4,7 +4,7 @@ Mit einem kleinen ESP32 und einem Magnetschalter kannst du deinen analogen Gasz�
 
 > **Stand v9.1.0:** Der Betrieb mit einem Elster/Kromschröder BK-G4, einem passiven Reedkontakt, einem ESP32-C3 Super Mini und Home Assistant wurde vom Projektbetreiber im Praxiseinsatz bestätigt. Das ist keine Garantie für alle Zählwerksvarianten oder eine vollständige Prüfung aller Einzelfunktionen.
 
-> **Hinweis zu Sicherheit und Haftung:** DIY-Verbrauchsleser, kein geeichtes Messgerät und keine Sicherheitseinrichtung. Bitte lies vor dem Aufbau die [Haftungshinweise und den Disclaimer](DISCLAIMER.md). Gesetzlich zwingende Ansprüche bleiben unberührt.
+> **Hinweis zu Sicherheit und Haftung:** DIY-Verbrauchsleser, kein geeichtes Messgerät und keine Sicherheitseinrichtung. Firmware und Anleitung sind KI-gestützt erstellt und nicht unabhängig fachlich validiert. Elektrische Arbeiten erfolgen auf eigene Gefahr, soweit gesetzlich zulässig. Bitte lies vor dem Aufbau die [Haftungshinweise und den Disclaimer](DISCLAIMER.md). Gesetzlich zwingende Ansprüche bleiben unberührt.
 
 ## Was bringt mir das?
 
@@ -16,13 +16,15 @@ Bei einem ungewöhnlich hohen Verbrauch, einem überschrittenen Abschlag, schwac
 
 Der ESP32 sendet seine Messwerte standardmäßig alle fünf Sekunden. Nach der ersten Installation kannst du Updates über WLAN einspielen.
 
-## In 5 Schritten zum eigenen Gasleser
+## In 7 Schritten zum eigenen Gasleser
 
 1. **[Gaszähler prüfen](#1-passt-dein-gaszähler)**
-2. **[Teile kaufen und anschließen](#2-was-brauche-ich)**
-3. **[Software installieren](#3-software-installieren)**
-4. **[Sensor am Zähler anbringen](#4-sensor-testen-und-anbringen)**
-5. **[Home Assistant einrichten](#5-in-home-assistant-einrichten)**
+2. **[Teile bereitlegen](#2-was-brauche-ich)**
+3. **[Software auf den einzelnen ESP32 installieren](#3-software-installieren)**
+4. **[Reedkontakt anschließen und elektrisch prüfen](#4-reedkontakt-anschließen-und-prüfen)**
+5. **[Home Assistant verbinden und Impulse testen](#5-in-home-assistant-einrichten)**
+6. **[Sensor montieren und Zählerstand abgleichen](#6-sensor-testen-und-anbringen)**
+7. **[Tarif und Energiedashboard einrichten](#7-tarif-und-energiedashboard-einrichten)**
 
 Bei Fragen findest du unten die [Fehlerbehebung](#wenn-etwas-nicht-funktioniert). Für die Installation ist kein eigener Programmcode nötig.
 
@@ -34,9 +36,9 @@ Bring den Sensor ausschließlich außen an der dafür vorgesehenen und zulässig
 
 Der ESP32, das USB-Netzteil und der DIY-Sensor sind nicht explosionsgeschützt. Setze sie deshalb niemals in explosionsgefährdeten Bereichen ein. Bei Ex-gekennzeichneten Zählern oder eigensicheren Stromkreisen sind eine zugelassene Schnittstelle und Fachpersonal erforderlich. Wenn du nicht sicher bist, ob die Montage zulässig ist, frage den Betreiber oder einen Fachbetrieb und montiere den Sensor bis zur Klärung nicht.
 
-Löte und teste alle Bauteile ausschließlich auf der Werkbank fern der Gasanlage. Betreibe die Elektronik an einem trockenen, dafür geeigneten Ort.
+Löte und teste alle Bauteile ausschließlich auf der Werkbank fern der Gasanlage. Vor Aufbau und Betrieb muss qualifiziertes Fachpersonal den Aufbau und den konkreten Montageort auf Eignung prüfen. Betreibe die Elektronik an einem trockenen, dafür geeigneten Ort. Alle Änderungen an der Verdrahtung erfolgen bei abgezogenem USB-Kabel. Verwende ausschließlich ein geeignetes, sicher getrenntes 5-V-USB-Netzteil; keine Arbeiten an Netzspannung. Ein 3D-gedrucktes Gehäuse ist kein Nachweis für Explosionsschutz oder elektrische Sicherheit.
 
-Wenn du Gasgeruch bemerkst, bediene im Gebäude keine Schalter, Stecker oder Telefone. Verlasse das Gebäude und verständige den Gasnotdienst von draußen; bei akuter Gefahr rufst du die 112. Weitere Hinweise findest du beim [DVGW: Verhalten bei Gasgeruch](https://www.dvgw.de/themen/gas/verbraucherinformationen/was-tun-bei-gasgeruch).
+Wenn du Gasgeruch bemerkst, betätige keine Schalter, ziehe keine Stecker und benutze kein Telefon im Gebäude. Entferne dich aus dem Gefahrenbereich und verständige den Gasnotdienst von draußen; bei akuter Gefahr rufst du die 112. Befolge die weiteren DVGW-Verhaltensregeln. Weitere Hinweise findest du beim [DVGW: Verhalten bei Gasgeruch](https://www.dvgw.de/themen/gas/verbraucherinformationen/was-tun-bei-gasgeruch).
 
 ## 1. Passt dein Gaszähler?
 
@@ -58,7 +60,7 @@ Weitere Informationen zu den jeweiligen Zählern findest du in den Herstellerunt
 
 ## 2. Was brauche ich?
 
-Wahrscheinlich hast du einen Teil davon schon zu Hause. Für die Messung brauchst du keine Kamera, keinen zusätzlichen Magneten am Zähler und keinen Spannungswandler.
+Lege alle Teile auf einer Werkbank fern der Gasanlage bereit. Zusätzlich brauchst du Home Assistant, 2,4-GHz-WLAN, einen Computer zur Erstinstallation und für die Prüfung ein Multimeter sowie einen kleinen Testmagneten (ausschließlich auf der Werkbank). Für die Messung brauchst du keine Kamera, keinen zusätzlichen Magneten am Zähler und keinen Spannungswandler.
 
 **Werbung / Affiliate-Hinweis:** Als Amazon-Partner verdiene ich an qualifizierten Verkäufen. Alle Links in diesen Tabellen sind Affiliate-Suchlinks zu Amazon.de. Du kannst dieselben Teile natürlich auch anderswo kaufen. Prüfe die Beschreibung des gewählten Artikels.
 
@@ -76,26 +78,10 @@ Wahrscheinlich hast du einen Teil davon schon zu Hause. Für die Messung brauchs
 | [Lötstation](https://www.amazon.de/s?k=L%C3%B6tstation+Elektronik&tag=bema19910e-21) und [Lötzinn](https://www.amazon.de/s?k=L%C3%B6tzinn+Elektronik+bleifrei&tag=bema19910e-21) | Damit kannst du die Kabel auf der Werkbank dauerhaft verbinden. |
 | [Schrumpfschlauch](https://www.amazon.de/s?k=Schrumpfschlauch+Sortiment&tag=bema19910e-21) und [Elektro-Isolierband](https://www.amazon.de/s?k=Elektro+Isolierband&tag=bema19910e-21) | Damit isolierst du die elektrischen Verbindungen. |
 | [Abnehmbares Montageband](https://www.amazon.de/s?k=abnehmbares+doppelseitiges+Montageband&tag=bema19910e-21) | Damit kannst du den Sensor befestigen, sofern der Hersteller eine solche nichtmagnetische Befestigung zulässt. |
-| [Multimeter](https://www.amazon.de/s?k=Digitalmultimeter+Durchgangspr%C3%BCfung&tag=bema19910e-21) | Damit kannst du auf der Werkbank prüfen, ob der Reedkontakt schaltet. |
+| [Multimeter](https://www.amazon.de/s?k=Digitalmultimeter+Durchgangspr%C3%BCfung&tag=bema19910e-21) | Für die elektrische Prüfung vor der Montage benötigst du ein Multimeter mit Durchgangs- und Gleichspannungsmessung. |
 | [Widerstände](https://www.amazon.de/s?k=Widerstandssortiment+4%2C7k+10k+Ohm&tag=bema19910e-21) | Bei störanfälligen Sensorleitungen kann ein zusätzlicher Widerstand helfen. Normalerweise brauchst du ihn nicht. |
 
-Die Teile sind keine explosionsgeschützte oder zertifizierte Kombination.
-
-### So schließt du die zwei Kabel an
-
-Arbeite auf der Werkbank und trenne den ESP32 vom USB-Kabel, bevor du die Leitungen anschließt.
-
-```text
-ESP32-C3                         Reedkontakt (NO)
-GPIO4 ─────────────────────────── Kabel 1
-GND   ─────────────────────────── Kabel 2
-
-USB-C ← USB-Kabel zum PC oder 5-V-Netzteil
-```
-
-Die beiden Leitungen eines einfachen Reed-Schließers können vertauscht werden. Suche die Beschriftung **4** bzw. **GPIO4** und **GND** auf deinem Board. Schließe den Sensor an diese beiden Pins an. Verbinde ihn keinesfalls mit 5 V, 12 V oder einer fremden Stromquelle, da der ESP32 den Eingang intern versorgt.
-
-Für den ersten Test reichen sicher sitzende Jumperkabel. Wenn du den Aufbau dauerhaft nutzen möchtest, sichere die Verbindungen mechanisch, löte sie bei Bedarf auf der Werkbank und isoliere sie. Schütze die Kabel auch gegen Zug. Achte beim Umgang mit einem Glas-Reedkontakt darauf, die Anschlussdrähte nicht direkt am Glaskörper zu biegen oder den Kontakt zu überhitzen.
+Die Teile sind keine explosionsgeschützte oder als Kombination sicherheitszertifizierte Lösung. Ein Magnet dient nur zum Werkbanktest, nicht zur Montage am Gaszähler. Ein einfacher passiver Reed-Schließer hat zwei Leitungen ohne Plus- oder Minuspol; ein dreipoliges Sensormodul gehört nicht zu diesem Aufbau.
 
 ## 3. Software installieren
 
@@ -103,7 +89,7 @@ Für den ersten Test reichen sicher sitzende Jumperkabel. Wenn du den Aufbau dau
 
 [Lade das Projekt als ZIP-Datei herunter](https://github.com/Ben1991/homeassistant-gaszaehler/archive/refs/heads/main.zip) und entpacke es auf deinem Computer.
 
-Du brauchst zunächst nur [gaszaehler.yaml](gaszaehler.yaml) und [secrets.example.yaml](secrets.example.yaml). Die anderen Dateien sind optional.
+Du brauchst [gaszaehler.yaml](gaszaehler.yaml) und [secrets.example.yaml](secrets.example.yaml); für die Kommandozeileninstallation außerdem [requirements.txt](requirements.txt). Verwende für die Erstinstallation zunächst nur den einzelnen, unverdrahteten ESP32. Ein eventuell bereits angeschlossener Sensor bleibt getrennt.
 
 1. Öffne die Datei `gaszaehler.yaml` in einem Texteditor. Prüfe oben den Pulswert und vergleiche ihn mit dem Aufdruck an deinem Zähler:
 
@@ -127,7 +113,7 @@ Du brauchst zunächst nur [gaszaehler.yaml](gaszaehler.yaml) und [secrets.exampl
 
    Trage den Namen und das Passwort deines 2,4-GHz-WLANs ein. Für den API-Schlüssel kannst du auf der [offiziellen ESPHome-Seite](https://esphome.io/components/api/#configuration-variables) unter **encryption → key** einen zufällig erzeugten Schlüssel kopieren. Du brauchst ihn später einmal in Home Assistant. Wähle für das OTA-Passwort ein eigenes starkes Passwort, damit deine späteren Updates geschützt sind.
 
-   Lass die Anführungszeichen stehen und ersetze nur die Platzhalter. Veröffentliche weder die Datei noch die daraus erzeugte Firmware, da beide deine Zugangsdaten enthalten.
+   Lass die Anführungszeichen stehen und ersetze nur die Platzhalter. Aktiviere im Datei-Explorer die Dateinamenerweiterungen, damit die Datei nicht versehentlich secrets.yaml.txt heißt. Veröffentliche weder die Datei noch die daraus erzeugte Firmware, da beide deine Zugangsdaten enthalten.
 
 ### B. ESPHome auf Home Assistant verwenden (empfohlen)
 
@@ -137,36 +123,61 @@ ESPHome Device Builder ist ein Werkzeug, das die heruntergeladene Konfiguration 
 2. Wähle **Create device → Import from File** und lade deine vorbereitete `gaszaehler.yaml` hoch. Falls deine Version den Import nicht anbietet, lege die Datei im ESPHome-Konfigurationsordner ab (z. B. `/config/esphome/`).
 3. Ergänze die vier Werte aus deiner `secrets.yaml` in der Secrets-Datei von ESPHome. Falls bereits andere Geräte vorhanden sind, deren Einträge **nicht überschreiben**. Wenn die Namen bereits für andere Geräte verwendet werden, vergib für den Gaszähler eigene Namen und ändere in der Geräte-YAML die entsprechenden `!secret`-Verweise. Über den Secrets-Editor oder einen Datei-Editor geht das ohne Terminal.
 4. Verbinde den ESP32 über USB mit deinem Computer, wähle beim neuen Gaszähler in ESPHome **Install** und die USB-Installation. Falls diese Option nicht direkt angeboten wird, lade die Factory-Firmware herunter und installiere sie mit [ESPHome Web](https://web.esphome.io/) über Chrome oder Edge.
-5. Warte, bis die Installation fertig ist. Öffne **Logs** (das sind die Meldungen des ESP32). Dort sollte eine erfolgreiche WLAN-Verbindung mit IP-Adresse erscheinen.
+5. Warte, bis die Installation fertig ist. Öffne **Logs** (das sind die Meldungen des ESP32). Dort sollte eine erfolgreiche WLAN-Verbindung mit IP-Adresse erscheinen. Notiere die Adresse, beende die Logs und ziehe das USB-Kabel ab. Erst dann darfst du den Reedkontakt anschließen. Falls die Verbindung nicht klappt, beende zuerst die Fehlersuche am einzelnen ESP32.
 
 Beim ersten Mal muss ESPHome alle benötigten Dateien herunterladen und das Programm erstellen. Das kann etwas länger dauern. Ein ESPHome-Add-on ist nicht bei jeder Home-Assistant-Installationsart verfügbar.
 
 Falls du ESPHome lieber auf deinem Windows-PC, Linux-Rechner oder Mac installieren möchtest, kannst du der [Anleitung für die Kommandozeile](docs/weitere-einstellungen.md#installation-am-computer) folgen. Weitere Informationen findest du in der [offiziellen ESPHome-Anleitung](https://esphome.io/install/getting-started/).
 
-## 4. Sensor testen und anbringen
+## 4. Reedkontakt anschließen und prüfen
 
-### Zuerst auf der Werkbank testen
+![Anschluss- und Messplan für ESP32-C3 und Reedkontakt](docs/messplan-gaszaehler.svg)
 
-Nähere einen Testmagneten dem losen Reedkontakt, warte deutlich länger als 50 Millisekunden und entferne ihn wieder. In den ESPHome-Logs sollte ein Impuls erscheinen. Wiederhole den Vorgang ein paar Mal. Bei 0,01 m³ je Impuls müssen zehn Betätigungen 0,10 m³ ergeben. Lege den Testmagneten danach weg und verwende niemals einen zusätzlichen Magneten am Gaszähler.
+Die Grafik zeigt die elektrische Verbindung, nicht die tatsächliche Pin-Reihenfolge am Board. Lies die Beschriftung auf deiner Platine. **GPIO4** ist der Signaleingang; **GND** ist das gemeinsame Bezugspotenzial. Der ESP32 verwendet intern einen Pull-up-Widerstand, der den offenen Eingang auf ungefähr 3,3 V hält. Wenn der Reedkontakt schließt, verbindet er ihn mit GND (ungefähr 0 V). Deshalb braucht der passive Kontakt keine eigene Versorgung und normalerweise keinen weiteren Widerstand.
 
-### Anschließend am Gaszähler
+1. Ziehe USB ab. Prüfe den noch vollständig losen Reedkontakt nach [Messung A](docs/messanleitung.md#a--losen-reedkontakt-prüfen). Ohne Magnet muss er offen und mit Magnet geschlossen sein.
+2. Schiebe bei Bedarf zuerst Schrumpfschlauch über die Leitungen. Verbinde die erste Leitung des passiven Reedkontakts mit dem Pin GPIO4 (auf manchen Boards nur „4“).
+3. Verbinde die zweite Leitung mit GND. Die Reihenfolge der beiden Leitungen ist bei einem einfachen potentialfreien Schließer egal. Kontrolliere, dass du weder 5V noch 3V3 erwischt hast.
+4. Sichere die Leitungen mechanisch, löte sie bei Bedarf und isoliere alle blanken Stellen. Bei einem Glas-Reedkontakt die Anschlussdrähte nicht am Glaskörper biegen und die Lötzeit nach Datenblatt begrenzen. Keine Zugkräfte am Glas.
+5. Prüfe stromlos die beiden Verbindungen gemäß [Messung B](docs/messanleitung.md#b--verdrahtung-stromlos-prüfen).
+6. Versorge den ESP32 auf der Werkbank über ein geeignetes 5-V-USB-Netzteil. Prüfe den Eingang gemäß [Messung C](docs/messanleitung.md#c--signalspannung-prüfen). Erst wenn alle Werte stimmen, folgt der Softwaretest. Bei Hitze, Geruch, unerwarteten Werten oder einem beschädigten Board abbrechen und fachkundig prüfen lassen.
 
-Montiere den Sensor erst, wenn du sichergestellt hast, dass der konkrete Standort und die Aufnahme für den Aufbau zulässig sind.
-
-1. Bringe den Sensor außen genau dort an, wo laut Hersteller der Impulsgeber vorgesehen ist. Eine passende abnehmbare Kunststoffhalterung kann dabei helfen. Stelle Elektronik und Netzteil in zulässigem Abstand von der Gasanlage auf.
-2. Lass die Anzeige, das Typenschild, die Plomben und den Zugang zum Absperrhahn frei. Sichere die Leitung und bohre, erhitze oder verschraube nichts am Zähler.
-3. Vergleiche bei normalem Gasverbrauch die Impulse im Log mit dem echten Zählerstand. Wenn der Zähler um 0,10 m³ steigt, müssen bei einem Pulswert von 0,01 m³ genau zehn Impulse gezählt werden.
-4. Stelle den digitalen Zählerstand wie unten beschrieben ein, sobald die Zählung zuverlässig funktioniert. Wenn es Probleme gibt, korrigiere die Position ausschließlich innerhalb der erlaubten Aufnahme oder nutze den passenden Herstellerimpulsgeber bzw. wende dich an einen Fachbetrieb.
+Die [vollständige Messanleitung](docs/messanleitung.md) erklärt für jede Messung die Multimeter-Einstellung, die Position beider Messspitzen und den Sollwert. Prüfe nicht an der Gasanlage. Ein Multimeter- und Funktionstest ersetzen keine fachliche Sicherheitsprüfung des gesamten Aufbaus.
 
 ## 5. In Home Assistant einrichten
 
 ### Zähler hinzufügen
 
-1. Öffne in Home Assistant **Einstellungen → Geräte & Dienste**.
-2. Falls Home Assistant den Gaszähler automatisch gefunden hat, wähle **Konfigurieren**. Wähle andernfalls **Integration hinzufügen → ESPHome** und gib die IP-Adresse aus den Logs bzw. dem Router ein (Standardport 6053).
-3. Gib den zuvor erzeugten API-Schlüssel ein.
+1. Betreibe den geprüften Leser zunächst noch auf der Werkbank über USB.
+2. Öffne in Home Assistant **Einstellungen → Geräte & Dienste**. Falls der Gaszähler automatisch gefunden wurde, wähle **Konfigurieren**. Andernfalls wähle **Integration hinzufügen → ESPHome** und gib die notierte IP-Adresse ein (Standardport 6053).
+3. Gib den API-Schlüssel aus deiner Secrets-Datei ein, nicht dein WLAN- oder OTA-Passwort.
+4. Öffne das Gerät Gaszähler in Home Assistant. Die einzelnen Anzeigen und Eingaben heißen **Entitäten**. Prüfe, dass **Online** aktiv ist und **Heartbeat** nach der Zeitsynchronisation alle fünf Sekunden aktualisiert wird (auch ohne Gasverbrauch).
 
-Nun findest du den Gaszähler unter Geräte & Dienste mit seinen Messwerten, Einstellungen und Diagnosewerten. Einzelne davon heißen in HA **Entitäten**.
+### Impulse auf der Werkbank testen
+
+1. Suche in den Diagnoseentitäten **Gas erfasste Reed Impulse seit V9**. Notiere den angezeigten Wert; bei Bedarf die Diagnoseentitäten einblenden.
+2. Führe einen kleinen Testmagneten fünfmal an den losen Reedkontakt heran. Halte ihn jeweils ungefähr eine Sekunde in Schaltposition und entferne ihn vollständig, bevor du den Vorgang wiederholst.
+3. Warte auf die nächste Aktualisierung (Standard fünf Sekunden). Der Diagnosezähler muss um genau fünf steigen. Ohne Bewegung darf kein weiterer Impuls erscheinen. Bei 0,01 m³ je Impuls entspricht der Test 0,05 m³, bei 0,1 m³ je Impuls 0,5 m³.
+4. Wiederhole die Prüfung bei ruhendem Kontakt und nach einem Neustart; kontrolliere die Messwerte und die Zählung. Bei Abweichungen zur Messanleitung zurückkehren. Lege den Testmagneten anschließend weg.
+
+Diese Testimpulse sind kein echter Gasverbrauch; der Gesamtzähler und die Kalenderwerte werden später separat abgeglichen. Füge deshalb noch keinen Sensor zum Energiedashboard hinzu.
+
+## 6. Sensor testen und anbringen
+
+Erst wenn die Werkbanktests bestanden sind und ein Fachbetrieb bzw. der Betreiber den konkreten Montageort und den Impulsabgriff als geeignet bestätigt hat, geht es zur Montage. Die folgenden Schritte beziehen sich ausschließlich auf eine zulässige externe Aufnahme außerhalb explosionsgefährdeter Bereiche.
+
+1. Trenne USB. Befestige den Reedkontakt ausschließlich außen an der vom Hersteller vorgesehenen Aufnahme. Verwende eine geeignete abnehmbare, nichtmagnetische Halterung. Elektronik und Netzteil an einem fachkundig geprüften, trockenen und zulässigen Ort betreiben.
+2. Lass Anzeige, Typenschild, Plomben und Zugang zum Absperrhahn frei. Sichere die Leitung ohne Zug am Zählwerk. Öffne nichts, bohre nicht am Zähler und setze keinen zusätzlichen Magneten ein.
+3. Nach zulässiger Inbetriebnahme notiere den mechanischen Zählerstand und **Gas erfasste Reed Impulse seit V9**. Warte auf normalen Gasverbrauch (keine Eingriffe in die Heizung oder Gasinstallation) und lies beide Werte erneut ab. Wähle eine ausreichend große Strecke über mehrere Impulse und vergleiche möglichst an gleichartigen Stellen des Ziffernwechsels; an den Start- und Endgrenzen kann etwa ein Impuls Unterschied auftreten. Wiederhole den Vergleich.
+4. Beispiel bei 0,01 m³ pro Impuls: Der mechanische Zähler steigt von 1234,50 auf 1234,60 m³ (0,10 m³). Der Diagnosezähler steigt beispielsweise von 20 auf 30 (zehn Impulse). Bei 0,1 m³ pro Impuls wäre für zehn Impulse eine Änderung um 1,0 m³ nötig. Bei systematischen Abweichungen nicht einfach den Pulswert ändern; prüfe die passende Aufnahme, Pulsgröße und den Kontakt auf der Werkbank; bei Unsicherheit Fachbetrieb fragen.
+
+### Zählerstand abgleichen und Testwerte korrigieren
+
+Öffne in der Geräteansicht **Gaszählerstand einstellen** und übernimm den tatsächlichen mechanischen Zählerstand inklusive Nachkommastellen, gerundet auf die eingestellte Impulsgröße. Warte auf die Aktualisierung und vergleiche **Gaszählerstand** mit der Anzeige am Zähler.
+
+Der Gesamtzählerabgleich ändert die Tages-, Monats- und Jahresmengen nicht. Die Testimpulse können deshalb noch darin enthalten sein. Warte, bis der Heartbeat eine gültige Uhrzeit meldet, und korrigiere bei einer frischen Installation **Gas Tagesverbrauch einstellen**, **Gas Monatsverbrauch einstellen** und **Gas Jahresverbrauch einstellen** einzeln auf die tatsächlich bekannten Mengen (oder 0, wenn du erst jetzt mit der Verbrauchserfassung beginnst; reale bereits gemessene Mengen dabei nicht versehentlich löschen). Unbekannte frühere Verbräuche bleiben unbekannt. Die Korrektur löscht keine bereits in Home Assistant gespeicherte Historie und setzt den Diagnose-Impulszähler nicht zurück.
+
+## 7. Tarif und Energiedashboard einrichten
 
 ### Zählerstand und Tarif einstellen
 
@@ -182,7 +193,7 @@ Nun findest du den Gaszähler unter Geräte & Dienste mit seinen Messwerten, Ein
 
 Die in der Firmware hinterlegten Tarifwerte dienen nur als Platzhalter. Trage deine eigenen Werte ein, damit Home Assistant die Kosten schätzen kann. Die tatsächliche Abrechnung erstellt weiterhin dein Versorger.
 
-Wenn du schon weißt, wie viel Gas du heute, diesen Monat oder dieses Jahr verbraucht hast, kannst du auch die entsprechenden Verbrauchswerte einstellen. Unbekannte historische Werte lässt du unverändert.
+Beispiel mit fiktiven Vertragsdaten: 12 € Grundpreis/Monat, 0,10 €/kWh Arbeitspreis, 10,45 kWh/m³ Umrechnungsfaktor, 100 € Abschlag/Monat. Ein m³ kostet dann 1,045 € an reinen Verbrauchskosten (Grundpreis zusätzlich). Im Energiedashboard wird bei einem Festpreis in €/m³ nur dieser umgerechnete Arbeitspreis eingetragen, nicht der monatliche Abschlag.
 
 Für eine Prognose der Jahreskosten und einer möglichen Nachzahlung brauchst du zusätzlich den Abrechnungsbeginn, den damaligen Zählerstand, die bisher geleisteten Zahlungen, die Anzahl der Abschläge und einen Referenzjahresverbrauch. Die [ausführliche Erklärung aller Einstellungen](docs/weitere-einstellungen.md#abrechnung-und-weitere-einstellungen) hilft dir bei der Eingabe. Wenn du Codex verwendest, kann dich der [Gasvertrag-Skill](.agents/skills/gasvertrag-konfigurieren/SKILL.md) dabei unterstützen, die Angaben aus deinem Vertrag oder deiner Rechnung den passenden Einstellungen zuzuordnen. Öffne dazu das geklonte Repository in Codex und rufe `$gasvertrag-konfigurieren` mit deiner Rechnung oder deinem Vertrag auf. Du erhältst eine Liste der einzutragenden Werte. Veröffentliche deine Unterlagen nicht im Repository.
 
@@ -209,6 +220,8 @@ Der Heartbeat ist ein regelmäßig gesendetes Lebenszeichen, das der ESP32 auch 
 
 ## Updates
 
+Notiere vor einem Update neben dem Gesamtzähler auch die Periodenmengen, Abrechnungsdaten und Tarife. Sichere deine lokale Konfiguration und Secrets privat. Ändere die Pulsgröße bei vorhandenen Daten nicht ohne Migration.
+
 Lade die neueste `gaszaehler.yaml` herunter und übernimm deine bisherigen Board- und Puls-Einstellungen sowie deine Secrets. Sichere vor dem Update die Zählerstände. Wähle im ESPHome Device Builder **Install → Wirelessly** und lass den ESP32 während des Updates am Strom. Überprüfe anschließend den Zählerstand und die Verbindung.
 
 Bei einem Wechsel von einer alten ungeschützten Installation auf die öffentliche Version kann einmal USB statt WLAN nötig sein. In der [Anleitung zu Updates und Datensicherung](docs/weitere-einstellungen.md#updates-und-datensicherung) findest du auch die Befehle für die Kommandozeile.
@@ -217,10 +230,11 @@ Bei einem Wechsel von einer alten ungeschützten Installation auf die öffentlic
 
 | Problem | Erst mal prüfen |
 |---|---|
+| ESP32 wird auffällig heiß, riecht oder startet ständig neu | Auf der Werkbank USB abziehen, die Verdrahtung prüfen lassen; beschädigte Boards nicht weiterverwenden. Bei Gasgeruch keine Schalter/Stecker betätigen; DVGW-Regeln beachten. |
 | PC erkennt ESP32 nicht | Probiere ein anderes USB-Datenkabel oder einen anderen USB-Anschluss. |
 | Gerät verbindet sich nicht mit WLAN | Kontrolliere den WLAN-Namen, das Passwort und ob der ESP32 genügend Empfang im 2,4-GHz-Netz hat. |
 | HA findet das Gerät nicht | Prüfe die IP-Adresse und den API-Schlüssel. |
-| Zähler zählt nicht | Prüfe auf der Werkbank die Anschlüsse GPIO4 und GND. Vergleiche auch den Impulsabgriff mit der Zählwerksvariante. |
+| Zähler zählt nicht | Prüfe die Messstufen A–C und den Diagnose-Impulszähler auf der Werkbank, danach die Eignung des vorgesehenen Impulsabgriffs. |
 | Falscher Verbrauch | Vergleiche die Pulsgröße mit dem Zähleraufdruck und kontrolliere mehrere echte Impulse. |
 | Falsche Kosten | Kontrolliere, ob du den Preis in EUR statt Cent eingegeben hast. Prüfe auch den Grundpreis und den Umrechnungsfaktor. |
 | Letzte Änderung vor Stunden | Wenn kein Gas fließt, ändert sich der Verbrauch nicht. Sieh auf den Heartbeat. |
