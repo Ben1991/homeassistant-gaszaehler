@@ -1,0 +1,31 @@
+# Home Assistant Gaszähler – ESPHome, ESP32 und Reedkontakt
+
+> A local ESPHome gas meter reader for Home Assistant using an ESP32-C3 and a passive reed switch on a suitable mechanical diaphragm gas meter. Tracks gas volume (m³), flow (m³/h), energy (kWh), estimated costs, budget alerts and connectivity. The Elster/Kromschröder BK-G4 was tested in the project owner's installation; other variants are not confirmed.
+
+DIY-Gasleser für analoge Balgengaszähler mit Impulsmagnet: Ein passiver Reedkontakt und ein ESP32-C3 übertragen Verbrauch und geschätzte Gaskosten lokal per ESPHome an Home Assistant. Ohne Kamera, Cloud oder Abo.
+
+## Status and limits
+
+The project owner confirmed v9.1.0 on an Elster/Kromschröder BK-G4 with ESP32-C3 and passive reed contact; not a blanket compatibility or safety certification. Other documented candidate meters include Elster/Honeywell BK-G2.5 through BK-G100 (appropriate register), Apator/Metrix UG and Pietro Fiorentini RS/RST 2.0. Use only a permitted passive contact and mounting location. No DIY electronics in hazardous areas, no opening meters or tampering with seals or gas installation; qualified review required. Firmware CI is not hardware validation. Cost estimates are not bills, and alerts are not safety devices. This is source-available software (GPL-3.0-only with Commons Clause), not OSI open source. Main is the development branch; consult releases for published versions.
+
+## Documentation
+
+- [German setup guide and compatibility](https://github.com/Ben1991/homeassistant-gaszaehler/blob/main/README.md)
+- [ESPHome firmware (source of truth for settings and entities)](https://github.com/Ben1991/homeassistant-gaszaehler/blob/main/gaszaehler.yaml)
+- [Entity reference](https://github.com/Ben1991/homeassistant-gaszaehler/blob/main/docs/entitaeten.md)
+- [Electrical measurement checklist](https://github.com/Ben1991/homeassistant-gaszaehler/blob/main/docs/messanleitung.md)
+- [Additional settings and troubleshooting](https://github.com/Ben1991/homeassistant-gaszaehler/blob/main/docs/weitere-einstellungen.md)
+- [Safety and disclaimer](https://github.com/Ben1991/homeassistant-gaszaehler/blob/main/DISCLAIMER.md)
+- [Agent development guidance](https://github.com/Ben1991/homeassistant-gaszaehler/blob/main/AGENTS.md)
+- [License (GPL-3.0-only with Commons Clause, source available)](https://github.com/Ben1991/homeassistant-gaszaehler/blob/main/LICENSE)
+- [Gas tariff configuration skill](https://github.com/Ben1991/homeassistant-gaszaehler/blob/main/.agents/skills/gasvertrag-konfigurieren/SKILL.md)
+- [Related water meter project](https://github.com/Ben1991/homeassistant-wasserzaehler)
+- [Releases](https://github.com/Ben1991/homeassistant-gaszaehler/releases)
+
+- [HA sensor names and migration](https://github.com/Ben1991/homeassistant-gaszaehler/blob/main/docs/anzeigenamen.md)
+
+## Search terminology
+
+German: analogen Gaszähler auslesen, Gasverbrauch messen, Gaszähler Reedkontakt, Gaszähler ESPHome, BK-G4, Gasverbrauch in kWh, Energiedashboard, Gaskosten, Abschlag. English: Home Assistant gas meter reader, ESPHome gas pulse counter, ESP32 reed switch, mechanical diaphragm gas meter, gas consumption monitoring, energy dashboard.
+
+No private credentials, meter identifiers or billing documents should be posted publicly. Refer to the current firmware and safety documentation rather than inferring wiring or configuration from this summary.

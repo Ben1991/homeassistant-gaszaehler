@@ -36,3 +36,9 @@ Veröffentliche niemals WLAN-Daten, API- oder OTA-Schlüssel, lokale IP-Adressen
 - Flashen, Gerätekonfiguration und Zurücksetzen nur auf ausdrücklichen Wunsch. Sichere Zählerstände und Einstellungen vor produktiven Änderungen.
 - Aktualisiere die zugehörigen Anleitungen und Versionshinweise, wenn Verhalten oder Voraussetzungen geändert werden. Schreibe auf Deutsch in vollständigen, verständlichen Sätzen. Vermeide doppelte Erklärungen; verlinke Details aus der Einsteigeranleitung.
 - Keine neue Abhängigkeit ohne konkreten Nutzen. Keine neue Release-Version für reine Dokumentationsänderungen. Behaupte keine bestandenen Tests, die nicht ausgeführt wurden.
+
+## Auffindbarkeit und Projektübersicht
+
+Halte `llms.txt`, den englischen Kurzüberblick und die FAQ der README bei Änderungen an Funktionen, Kompatibilität, Hardwarefreigabe oder Lizenz konsistent. Die Übersicht dient der Orientierung, nicht als Ersatz für die Firmware, die vollständige Anleitung oder die Sicherheitsprüfung. Verwende natürliche Suchbegriffe und unterscheide bestätigte Tests von Annahmen.
+
+Die ursprüngliche interne Textkomponente für den Abrechnungsbeginn ist der persistente Speicher der Datumsentität: Name, ID, Restore-Einstellung und Datentyp nicht ändern. Kein automatisches Aktivieren eines unbekannten Tarifs. Unzuordenbare Impulse nicht auf Kalenderperioden verteilen. Grundkosten in beiden Projekten zeitanteilig berechnen. Die in docs/anzeigenamen.md dokumentierten Sensorumbenennungen wurden ausdrücklich freigegeben. Keine weiteren Entitätsnamen ohne dokumentierte Migrationsentscheidung ändern.

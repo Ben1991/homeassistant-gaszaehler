@@ -51,7 +51,8 @@ Für die Grundfunktion reicht der abgelesene Zählerstand. Die Kosten- und Jahre
 | Gas Umrechnungsfaktor | Multipliziere Brennwert und Zustandszahl von deiner aktuellen Rechnung. Das Ergebnis in kWh/m³ ersetzt den Platzhalter 10. |
 | Gas Abschlag pro Monat | Trage deinen geplanten Abschlag in Euro ein. Wenn du 0 einstellst, wird der Budgetalarm deaktiviert. |
 | Gas Abschläge pro Abrechnungsjahr | Trage die Anzahl der vertraglich vereinbarten Abschläge ein, beispielsweise 11 oder 12. |
-| Gas Abrechnungsbeginn | Trage den Beginn des aktuellen Abrechnungsjahres im Format JJJJ-MM-TT ein, zum Beispiel 2026-01-15. |
+| Gas Abrechnungsbeginn Datum | Wähle den Beginn des aktuellen Abrechnungsjahres im Kalender aus, zum Beispiel 2026-01-15. |
+| Gas Tarif konfiguriert | Einschalten, wenn die Preise und der Umrechnungsfaktor geprüft sind. |
 | Gas Zählerstand Abrechnungsbeginn | Trage den Zählerstand laut Rechnung oder Vertrag zu diesem Datum ein. Mit −1 deaktivierst du die Vertragsabrechnung. |
 | Gas bisher gezahlte Abschläge einstellen | Gib die Summe der tatsächlich in diesem Zeitraum gezahlten Abschläge ein. |
 | Gas Anzahl bereits gezahlter Abschläge | Trage ein, wie viele Abschläge im aktuellen Zeitraum bereits bezahlt wurden. |
@@ -60,7 +61,7 @@ Für die Grundfunktion reicht der abgelesene Zählerstand. Die Kosten- und Jahre
 | Gas Durchfluss Timeout | Lege fest, nach wie vielen Sekunden ohne Impuls der laufende Verbrauch als beendet gilt. Der Standard sind 120 Sekunden. |
 | Alarmgrenzen | Passe bei Bedarf die Grenzen für Vorwarnung, Tagesmenge, Dauer, WLAN-Signal und erwartete Nachzahlung an. Bei optionalen mengen- oder kostenbasierten Warnungen deaktiviert 0 die entsprechende Warnung. |
 
-Die Werkseinstellungen für Tarif, Abschlag und historische Jahresmenge sind neutral (0 EUR bzw. 0 kWh). Trage deshalb deine eigenen Angaben ein oder lass dich vom [Gasvertrag-Skill](../.agents/skills/gasvertrag-konfigurieren/SKILL.md) dabei unterstützen. Wenn du den bisherigen Tages-, Monats- oder Jahresverbrauch nicht kennst, trage keine geschätzten historischen Mengen ein. Passe bei einer frischen Installation nach dem Werkbanktest die drei Periodenwerte separat an die tatsächlich bekannten Mengen an; der Gesamtzählerabgleich allein entfernt Testimpulse dort nicht. Die Messreihe beginnt dann mit der Installation. Eine Korrektur des Gesamtzählerstands ist kein neuer Verbrauch, aber die Langzeitstatistik von Home Assistant kann einen Sprung als Verbrauch interpretieren. Stelle den korrekten Stand daher ein, bevor du den Sensor zum Energiedashboard hinzufügst.
+Die Werkseinstellungen für Tarif, Abschlag und historische Jahresmenge sind neutral (0 EUR bzw. 0 kWh). Trage deshalb deine eigenen Angaben ein, aktiviere nach Prüfung den Tarif-Schalter oder lass dich vom [Gasvertrag-Skill](../.agents/skills/gasvertrag-konfigurieren/SKILL.md) dabei unterstützen. Wenn du den bisherigen Tages-, Monats- oder Jahresverbrauch nicht kennst, trage keine geschätzten historischen Mengen ein. Passe bei einer frischen Installation nach dem Werkbanktest die drei Periodenwerte separat an die tatsächlich bekannten Mengen an; der Gesamtzählerabgleich allein entfernt Testimpulse dort nicht. Die Messreihe beginnt dann mit der Installation. Eine Korrektur des Gesamtzählerstands ist kein neuer Verbrauch, aber die Langzeitstatistik von Home Assistant kann einen Sprung als Verbrauch interpretieren. Stelle den korrekten Stand daher ein, bevor du den Sensor zum Energiedashboard hinzufügst.
 
 ### Hilfe zum Energiedashboard
 
@@ -81,7 +82,7 @@ homeassistant:
 
 Prüfe deine Home-Assistant-Konfiguration und starte Home Assistant danach neu. Im Bereich der Helfer oder Entitäten erscheinen die neuen Einstellungen.
 
-1. Trage bei **Gas Watchdog Heartbeat Entität** die tatsächliche ID deines ESPHome-Heartbeat-Sensors ein. Sie kann zum Beispiel `sensor.gaszahler_heartbeat` lauten, du musst aber die ID deines Gerätes verwenden.
+1. Trage bei **Gas Watchdog Heartbeat Entität** die tatsächliche ID deines ESPHome-Sensors „Letztes Lebenszeichen“ ein. Sie kann zum Beispiel `sensor.gaszahler_letztes_lebenszeichen` lauten, du musst aber die ID deines Gerätes verwenden.
 2. Lege in **Gas Watchdog Offline Schwelle** fest, nach wie vielen Sekunden ohne Heartbeat der Offline-Alarm ausgelöst werden soll. Du kannst mindestens 60 Sekunden einstellen. Die Schwelle sollte deutlich länger als das Heartbeat-Intervall sein.
 3. Füge bei Bedarf **Gas Watchdog Letzter Kontakt**, **Sekunden seit Kontakt** und **Gas Watchdog Offline** deinem Dashboard hinzu.
 
@@ -119,7 +120,7 @@ Verbrauchskosten = kWh × EUR/kWh
 Monatskosten = bisherige Verbrauchskosten + voller Monatsgrundpreis
 ```
 
-Die angezeigte Gasleistung beschreibt die zugeführte Brennstoffenergie. Sie gibt nicht an, wie viel Wärme die Heizung tatsächlich abgibt. Bei wenigen Impulsen kann der berechnete Durchfluss stärker schwanken oder erst mit Verzögerung auf null zurückgehen. Für die Tages-, Jahres- und Vertragskosten berücksichtigt die Firmware den Grundpreis anteilig bis zum aktuellen Zeitpunkt. Die Monatskosten enthalten bereits am ersten Tag den vollen Monatsgrundpreis, damit du weißt, wie viel von deinem Budget noch verfügbar ist.
+Die angezeigte Gasleistung beschreibt die zugeführte Brennstoffenergie. Sie gibt nicht an, wie viel Wärme die Heizung tatsächlich abgibt. Bei wenigen Impulsen kann der berechnete Durchfluss stärker schwanken oder erst mit Verzögerung auf null zurückgehen. Für die Tages-, Jahres- und Vertragskosten berücksichtigt die Firmware den Grundpreis anteilig bis zum aktuellen Zeitpunkt. Die Monatskosten enthalten wie beim Wasserprojekt nur den zeitanteiligen Grundpreis bis zum aktuellen Zeitpunkt. Der Vormonat enthält den vollen Grundpreis.
 
 Die Kostensensoren berechnen Schätzwerte zum jeweils hinterlegten Tarif. Wenn du den Tarif änderst, werden die angezeigten Verbrauchsmengen mit den neuen Preisen berechnet. Frühere Preiszeiträume werden dabei nicht separat abgerechnet. Der Abschlag ist eine Zahlung an den Versorger. Deshalb können die Verbrauchskosten im Winter den Abschlag übersteigen, ohne dass am Jahresende eine Nachzahlung entsteht.
 
@@ -127,7 +128,7 @@ Der Abrechnungszeitraum umfasst ein Jahr ab dem eingegebenen Startdatum. Verbrau
 
 Wenn eine neue Rechnung beginnt, aktualisiere das Startdatum, den Startzählerstand, die gezahlte Summe und die Anzahl der Zahlungen. Nach Ablauf des vorherigen Zeitraums zeigt die Firmware erst dann wieder eine Vertragsprognose an, wenn du diese Daten neu gesetzt hast. Die Zähler für das Kalenderjahr, den Monat und den Tag wechseln automatisch in der Zeitzone Europe/Berlin.
 
-Solange der ESP32 läuft, zählt er unabhängig von seinem fünfsekündigen Meldeintervall jeden erkannten Impuls. Bei einem Stromausfall kann er keine Impulse erfassen. Zusätzlich können Impulse verloren gehen, die noch nicht im Flash-Speicher gesichert waren, denn die Firmware schreibt derzeit einmal pro Minute. Wenn der ESP32 nach einem Neustart keine gültige Uhrzeit kennt, kann er Impulse keinem Kalendertag sicher zuordnen. Sobald die Uhrzeit synchronisiert ist, rechnet er die ausstehenden Impulse dem dann aktuellen Zeitabschnitt zu. Historische Vergleiche entstehen erst während des Betriebs. Fehlende Tage sind keine gemessenen Nulltage und unvollständige Tage nach Installation oder Ausfällen können Mittelwerte verzerren. Vergleiche die Werte deshalb regelmäßig mit dem mechanischen Zähler.
+Solange der ESP32 läuft, zählt er unabhängig von seinem fünfsekündigen Meldeintervall jeden erkannten Impuls. Bei einem Stromausfall kann er keine Impulse erfassen. Zusätzlich können Impulse verloren gehen, die noch nicht im Flash-Speicher gesichert waren, denn die Firmware schreibt derzeit einmal pro Minute. Wenn der ESP32 nach einem Neustart keine gültige Uhrzeit kennt, kann er Impulse keinem Kalendertag sicher zuordnen. Solche Impulse bleiben im Gesamtzähler enthalten und werden zusätzlich kumulativ im Diagnosewert Gas ohne gültige Uhrzeit erfasst angezeigt. Sie werden nach Synchronisation nicht einer Kalenderperiode zugeschlagen. Bereits nach früherer Logik zugeordnete Impulse werden nicht rückwirkend umgebucht. Historische Vergleiche entstehen erst während des Betriebs. Fehlende Tage sind keine gemessenen Nulltage und unvollständige Tage nach Installation oder Ausfällen können Mittelwerte verzerren. Vergleiche die Werte deshalb regelmäßig mit dem mechanischen Zähler.
 
 ## Updates und Datensicherung
 
@@ -168,3 +169,13 @@ Die Standardverdrahtung braucht keinen zusätzlichen Widerstand. Erst wenn die [
 Für alle Montagearbeiten gilt der [Sicherheitshinweis der Einsteigeranleitung](../README.md#wichtig-sicherheit).
 
 [← Zurück zur Einsteigeranleitung](../README.md)
+
+
+### Hinweise zum Update auf den neuen Entwicklungsstand
+
+- **Abrechnungsbeginn Datum** ist jetzt ein echtes Datumsauswahlfeld (Home Assistant ab 2024.4). Der bisherige gespeicherte Textwert wird intern weiterverwendet; ein gültiges Datum erscheint automatisch im neuen Feld. Die frühere Textentität wird nicht mehr von der Firmware angeboten. Prüfe das Datum nach OTA und passe Automationen, die das alte Texteingabefeld verwenden, an die neue `date`-Entität an. Die alte Entität kann in Home Assistant als nicht verfügbar verbleiben. Das Datum darf zwischen 2000 und 2099 liegen; ein ungültiges oder abgelaufenes Datum ergibt keine aktuelle Vertragsabrechnung. Mit Startzählerstand −1 lässt sich die Abrechnung deaktivieren.
+- Monatliche und tägliche Grundkosten wachsen entsprechend dem bereits vergangenen Kalenderzeitraum; der Vormonat enthält den vollen Monatsgrundpreis. Budgetwarnungen beziehen sich auf die bisher angefallenen Kosten, nicht auf den gesamten zukünftigen Monatsgrundpreis.
+- Impulse ohne sichere Kalenderzuordnung werden nur im Gesamtzähler und im Diagnosewert **Gas ohne gültige Uhrzeit erfasst** gezählt. Sie werden bei Zeitsynchronisation nicht nachträglich einem Tag zugeschlagen. Der Diagnosewert ist kumulativ, keine zusätzliche Verbrauchsmenge. Prüfe und korrigiere bei Bedarf bekannte Periodenmengen manuell.
+- Der neue Schalter **Gas Tarif konfiguriert** ist nach dem ersten Update zunächst aus. Die bisher gespeicherten Preise, der Umrechnungsfaktor und Abschläge bleiben bestehen. Kontrolliere sie und aktiviere den Schalter bewusst. Bis dahin zeigen die Kostenschätzungen keinen Zahlenwert an; Verbrauch, Energie und Abschlagszahlungen bleiben verfügbar. Kostenwarnungen sind deaktiviert. Bereits früher zugeordnete Impulse werden nicht umgebucht.
+- Einige Sensoren erhalten direkt in der Firmware neue Namen und damit gegebenenfalls neue Entitäts-IDs. Andere Einstellungen und Zählerstände bleiben erhalten. Mit der [Übersicht zur Namensmigration](anzeigenamen.md) kannst du vorhandene HA-Verweise auf die neuen Namen umstellen.
+
