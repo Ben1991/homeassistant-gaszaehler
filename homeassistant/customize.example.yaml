@@ -1,0 +1,14 @@
+# Optional: example Home Assistant customization. Adapt ALL entity IDs first.
+# Merge this into an existing customize.yaml; do not overwrite it.
+sensor.gaszaehler_gasverbrauch_aktuell:
+  friendly_name: "Gasdurchfluss aktuell"
+sensor.gaszaehler_gasleistung_aktuell:
+  friendly_name: "Gas-Eingangsleistung aktuell"
+sensor.gaszaehler_heartbeat:
+  friendly_name: "Letztes Lebenszeichen"
+sensor.gaszaehler_gas_jahresverbrauch_prognose:
+  friendly_name: "Voraussichtlicher Gas-Jahresverbrauch"
+sensor.gaszaehler_gas_nachzahlung_prognose:
+  friendly_name: "Voraussichtlicher Gas-Abrechnungssaldo"
+sensor.gaszaehler_gas_empfohlener_abschlag:
+  friendly_name: "Empfohlener Betrag je Gas-Abschlagszahlung"
