@@ -52,6 +52,7 @@ Die Tabelle dokumentiert alle von der ESPHome-Konfiguration veröffentlichten En
 | Gas empfohlener Abschlag | sensor | EUR | monetary | – | – |
 | Gas Abrechnungszeitraum Fortschritt | sensor | % | – | – | – |
 | Gas erfasste Reed Impulse seit V9 | sensor | Impulse | – | total_increasing | diagnostic |
+| Gas ohne gültige Uhrzeit erfasst | sensor | m³ | gas | total_increasing | diagnostic |
 | Gas Impulswert | sensor | m³/Impuls | – | – | diagnostic |
 | Gas durchgehende Verbrauchsdauer | sensor | h | duration | measurement | diagnostic |
 | Gas WLAN Signal | sensor | dBm | signal_strength | measurement | diagnostic |
@@ -92,7 +93,8 @@ Die Tabelle dokumentiert alle von der ESPHome-Konfiguration veröffentlichten En
 | Gas IP-Adresse | sensor | – | – | – | diagnostic |
 | Gas WLAN Name | sensor | – | – | – | diagnostic |
 | Gas letzter Reed Impuls | sensor | – | timestamp | – | diagnostic |
-| Gas Abrechnungsbeginn | text | – | – | – | config |
+| Gas Abrechnungsbeginn Datum | date | – | – | – | config |
+| Gas Tarif konfiguriert | switch | – | – | – | config |
 | Gas Neustart | button | – | – | – | diagnostic |
 
 ## Optionale Home-Assistant-Entitäten
@@ -123,15 +125,18 @@ ESPHome nutzt den Namen für die Entitätsidentität; eine firmwareseitige Umben
 | Gas erfasste Reed Impulse seit V9 | Gas erkannte Impulse seit V9 |
 | Gas letzter Reed Impuls | Gas letzter zeitlich zuordenbarer Impuls |
 
-## Bewusste Grenzen und offene Entscheidungen
+## Gemeinsame Berechnungsregeln und Migration
 
-- Gas zeigt standardmäßig Platzhaltertarife (0 EUR) an, bis die Vertragswerte gesetzt sind. Ein expliziter Tarif-Schalter wie beim Wasserprojekt wäre sinnvoll, erfordert aber eine klare Upgrade-Entscheidung (ansonsten würden vorhandene Kostenanzeigen nach Update unerwartet deaktiviert). Der neue Preis pro m³ ist nur dann aussagekräftig, wenn Arbeitspreis und Umrechnungsfaktor eingestellt sind; Grundpreis separat.
-- Fehlende Uhrzeit: bisherige Gas-Logik weist nach Synchronisation zwischengespeicherte Impulse der dann aktuellen Periode zu. Wasser bewahrt sie separat auf. Eine Vereinheitlichung verändert gespeicherte Periodenlogik und ist nicht Teil dieser Metadatenkorrektur.
-- Monatsgrundpreis wird im Gasprojekt vollständig zum Monatsbeginn berücksichtigt (Budgetperspektive), im Wasserprojekt zeitanteilig (bisherige Kosten). Kein Berechnungswechsel ohne Entscheidung über gewünschte Semantik.
+- Der Tarif-Schalter steuert geschätzte Kosten, Preis pro m³ und kostenbezogene Warnungen. Verbrauch und manuell gepflegte Zahlungen bleiben davon unabhängig.
+- Tages-, Monats- und Jahresgrundkosten werden anteilig berechnet; der Vormonat enthält den vollen Grundpreis. Der Vertragszeitraum verwendet weiterhin den zeitanteiligen Jahresgrundpreis.
+- Nicht zuordenbare Impulse bleiben im absoluten Zähler und einem kumulativen Diagnosewert erhalten, nicht in Kalenderperioden.
+- Das neue Datumsauswahlfeld benutzt den ursprünglichen, intern gespeicherten Textwert weiter. Vorhandene Installationen müssen nach OTA den Wert kontrollieren; das HA-Entitätsformat ändert sich von `text` zu `date`.
+- Die Impulsgröße bleibt eine Installationskonstante. Zählerstand und Periodenkalibrierung dürfen nicht ohne passende Datenmigration auf eine andere Impulsgröße umgestellt werden.
 
+Für die Anwendung der empfohlenen Anzeigenamen siehe [Anzeigenamen in Home Assistant](anzeigenamen.md).
 
 ## Technischer Review
 
-Die bestehende Entitätsidentität, alle bisherigen YAML-IDs, gespeicherten Globals, Initialwerte und Restore-Einstellungen wurden bei der Änderung beibehalten. Bestehende Dashboards nach OTA überprüfen. Die Tabellen wurden mit der YAML und den HA-Geräteklassendefinitionen abgeglichen. Die Konfigurationsvalidierung mit ESPHome 2026.11.3 und die Quellcodegenerierung sind lokal erfolgreich. Die vollständige Kompilierung läuft über die GitHub-CI; ein Lauf auf realer Hardware/HA wurde nicht durchgeführt.
+Die bisherigen YAML-IDs und gespeicherten Werte bleiben erhalten. Nur die alte Abrechnungsbeginn-Textentität wird intern und durch das neue Datumsauswahlfeld ersetzt. Die übrigen Entitätsidentitäten bleiben unverändert. Bestehende Dashboards nach OTA überprüfen. Die Tabellen wurden mit der YAML und den HA-Geräteklassendefinitionen abgeglichen. Die Firmware wird über die GitHub-CI validiert und kompiliert. Die OTA-Migration, Datumsauswahl und neuen Tarifregeln müssen am echten Gerät und in HA noch praktisch überprüft werden.
 
 Referenzen: [HA Sensor device/state classes](https://developers.home-assistant.io/docs/core/entity/sensor/), [HA Number device classes](https://developers.home-assistant.io/docs/core/entity/number/), [ESPHome Text Sensor](https://esphome.io/components/text_sensor/).
