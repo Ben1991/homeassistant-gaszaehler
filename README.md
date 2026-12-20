@@ -16,6 +16,8 @@ Bei einem ungewöhnlich hohen Verbrauch, einem überschrittenen Abschlag, schwac
 
 Der ESP32 sendet seine Messwerte standardmäßig alle fünf Sekunden. Nach der ersten Installation kannst du Updates über WLAN einspielen.
 
+Eine vollständige Übersicht aller Messwerte, Einstellungen, Warnungen und Diagnosewerte sowie deren Einheiten und HA-Typen findest du in der [Entitätenübersicht](docs/entitaeten.md).
+
 ## In 7 Schritten zum eigenen Gasleser
 
 1. **[Gaszähler prüfen](#1-passt-dein-gaszähler)**
@@ -151,7 +153,7 @@ Die [vollständige Messanleitung](docs/messanleitung.md) erklärt für jede Mess
 1. Betreibe den geprüften Leser zunächst noch auf der Werkbank über USB.
 2. Öffne in Home Assistant **Einstellungen → Geräte & Dienste**. Falls der Gaszähler automatisch gefunden wurde, wähle **Konfigurieren**. Andernfalls wähle **Integration hinzufügen → ESPHome** und gib die notierte IP-Adresse ein (Standardport 6053).
 3. Gib den API-Schlüssel aus deiner Secrets-Datei ein, nicht dein WLAN- oder OTA-Passwort.
-4. Öffne das Gerät Gaszähler in Home Assistant. Die einzelnen Anzeigen und Eingaben heißen **Entitäten**. Prüfe, dass **Online** aktiv ist und **Heartbeat** nach der Zeitsynchronisation alle fünf Sekunden aktualisiert wird (auch ohne Gasverbrauch).
+4. Öffne das Gerät Gaszähler in Home Assistant. Die einzelnen Anzeigen und Eingaben heißen **Entitäten**. Prüfe, dass **Online** und **Gas Uhrzeit synchron** aktiv sind und **Heartbeat** nach der Zeitsynchronisation alle fünf Sekunden aktualisiert wird (auch ohne Gasverbrauch).
 
 ### Impulse auf der Werkbank testen
 
@@ -193,7 +195,7 @@ Der Gesamtzählerabgleich ändert die Tages-, Monats- und Jahresmengen nicht. Di
 
 Die in der Firmware hinterlegten Tarifwerte dienen nur als Platzhalter. Trage deine eigenen Werte ein, damit Home Assistant die Kosten schätzen kann. Die tatsächliche Abrechnung erstellt weiterhin dein Versorger.
 
-Beispiel mit fiktiven Vertragsdaten: 12 € Grundpreis/Monat, 0,10 €/kWh Arbeitspreis, 10,45 kWh/m³ Umrechnungsfaktor, 100 € Abschlag/Monat. Ein m³ kostet dann 1,045 € an reinen Verbrauchskosten (Grundpreis zusätzlich). Im Energiedashboard wird bei einem Festpreis in €/m³ nur dieser umgerechnete Arbeitspreis eingetragen, nicht der monatliche Abschlag.
+Beispiel mit fiktiven Vertragsdaten: 12 € Grundpreis/Monat, 0,10 €/kWh Arbeitspreis, 10,45 kWh/m³ Umrechnungsfaktor, 100 € Abschlag/Monat. Ein m³ kostet dann 1,045 € an reinen Verbrauchskosten (Grundpreis zusätzlich). Im Energiedashboard kannst du den umgerechneten Arbeitspreis aus **Gas Arbeitspreis pro m³** (EUR/m³) verwenden, sobald der Tarif eingestellt ist, nicht den monatlichen Abschlag. Grundpreis separat berücksichtigen.
 
 Für eine Prognose der Jahreskosten und einer möglichen Nachzahlung brauchst du zusätzlich den Abrechnungsbeginn, den damaligen Zählerstand, die bisher geleisteten Zahlungen, die Anzahl der Abschläge und einen Referenzjahresverbrauch. Die [ausführliche Erklärung aller Einstellungen](docs/weitere-einstellungen.md#abrechnung-und-weitere-einstellungen) hilft dir bei der Eingabe. Wenn du Codex verwendest, kann dich der [Gasvertrag-Skill](.agents/skills/gasvertrag-konfigurieren/SKILL.md) dabei unterstützen, die Angaben aus deinem Vertrag oder deiner Rechnung den passenden Einstellungen zuzuordnen. Öffne dazu das geklonte Repository in Codex und rufe `$gasvertrag-konfigurieren` mit deiner Rechnung oder deinem Vertrag auf. Du erhältst eine Liste der einzutragenden Werte. Veröffentliche deine Unterlagen nicht im Repository.
 
