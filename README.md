@@ -16,7 +16,7 @@ Bei einem ungewöhnlich hohen Verbrauch, einem überschrittenen Abschlag, schwac
 
 Der ESP32 sendet seine Messwerte standardmäßig alle fünf Sekunden. Nach der ersten Installation kannst du Updates über WLAN einspielen.
 
-Eine vollständige Übersicht aller Messwerte, Einstellungen, Warnungen und Diagnosewerte sowie deren Einheiten und HA-Typen findest du in der [Entitätenübersicht](docs/entitaeten.md).
+Die [Entitätenreferenz](docs/entitaeten.md) erklärt jede einzelne Home-Assistant-Entity mit Bedeutung, Einheit und Typ, Konfiguration bzw. Änderbarkeit und den Beziehungen zu anderen Messwerten, Einstellungen und Warnungen.
 
 **English summary:** A local ESPHome gas meter reader for Home Assistant using an ESP32-C3 and a passive reed switch on a suitable mechanical diaphragm gas meter. Tracks gas volume (m³), flow (m³/h), energy (kWh), estimated costs, budget alerts and connectivity. The Elster/Kromschröder BK-G4 was tested in the project owner's installation; other variants are not confirmed. [Machine-readable project overview (llms.txt)](llms.txt).
 
