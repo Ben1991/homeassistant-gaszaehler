@@ -12,6 +12,14 @@ Dieses Projekt stellt Software, Schaltpläne und eine Anleitung für einen selbs
 
 Die Dokumentation ersetzt keine individuelle Beratung oder Prüfung durch qualifiziertes Fachpersonal. Die Eignung des konkreten Aufbaus, der Bauteile und des Montageorts muss vor der Inbetriebnahme geprüft werden. Angaben zu getesteten Varianten sind keine Freigabe für andere Varianten. Verwende nur geeignete, unbeschädigte Komponenten und sicher getrennte Kleinspannungsnetzteile. Führe keine Arbeiten an Netzspannung durch.
 
+## Elektrische Arbeiten auf eigene Gefahr
+
+Alle selbst vorgenommenen elektrischen und elektronischen Arbeiten, insbesondere das Löten, Verdrahten, Messen, Anschließen, die Inbetriebnahme und Änderungen am Aufbau, erfolgen in eigener Verantwortung und auf eigene Gefahr, soweit gesetzlich zulässig. Auch bei Kleinspannung können Fehler zu Kurzschlüssen, Überhitzung, Bränden, Verletzungen und Sachschäden führen.
+
+Die Anleitung ist keine Aufforderung, Arbeiten ohne die erforderlichen Kenntnisse durchzuführen. Bei fehlender Fachkenntnis oder Unsicherheit ist eine qualifizierte Elektrofachkraft hinzuzuziehen. Löt- und Verdrahtungsarbeiten ausschließlich nach Trennung aller Stromquellen ausführen. Spannungsmessungen nur an der vorgesehenen Kleinspannung und mit geeigneten Messmitteln durchführen. Arbeiten an Netzspannung sind nicht Bestandteil dieses Projekts. Bei Auffälligkeiten die Stromversorgung sicher unterbrechen und den Aufbau nicht weiter betreiben.
+
+Die nachfolgenden gesetzlichen Haftungsgrenzen und die gesetzlichen Ansprüche des Nutzers bleiben uneingeschränkt unberührt.
+
 ## Gewährleistung und Haftung
 
 Soweit gesetzlich zulässig, wird die Haftung des Projektbetreibers für Fehler und Schäden aus der Nutzung oder Nichtnutzbarkeit der bereitgestellten Software, Schaltpläne, Berechnungen und Anleitungen ausgeschlossen. Dies umfasst insbesondere fehlerhafte Messergebnisse, Ausfälle, Datenverluste, Sachschäden und finanzielle Folgeschäden. Eine freiwillige Garantie für Richtigkeit, Fehlerfreiheit, Vollständigkeit, Verfügbarkeit, Eignung oder Sicherheit wird nicht übernommen. Die Gewährleistungs- und Haftungsregelungen der [Lizenz](LICENSE), insbesondere deren Abschnitte 15–17, gelten nur im gesetzlich zulässigen Umfang.
