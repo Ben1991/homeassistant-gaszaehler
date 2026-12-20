@@ -82,7 +82,7 @@ homeassistant:
 
 Prüfe deine Home-Assistant-Konfiguration und starte Home Assistant danach neu. Im Bereich der Helfer oder Entitäten erscheinen die neuen Einstellungen.
 
-1. Trage bei **Gas Watchdog Heartbeat Entität** die tatsächliche ID deines ESPHome-Heartbeat-Sensors ein. Sie kann zum Beispiel `sensor.gaszahler_heartbeat` lauten, du musst aber die ID deines Gerätes verwenden.
+1. Trage bei **Gas Watchdog Heartbeat Entität** die tatsächliche ID deines ESPHome-Sensors „Letztes Lebenszeichen“ ein. Sie kann zum Beispiel `sensor.gaszahler_letztes_lebenszeichen` lauten, du musst aber die ID deines Gerätes verwenden.
 2. Lege in **Gas Watchdog Offline Schwelle** fest, nach wie vielen Sekunden ohne Heartbeat der Offline-Alarm ausgelöst werden soll. Du kannst mindestens 60 Sekunden einstellen. Die Schwelle sollte deutlich länger als das Heartbeat-Intervall sein.
 3. Füge bei Bedarf **Gas Watchdog Letzter Kontakt**, **Sekunden seit Kontakt** und **Gas Watchdog Offline** deinem Dashboard hinzu.
 
@@ -177,5 +177,5 @@ Für alle Montagearbeiten gilt der [Sicherheitshinweis der Einsteigeranleitung](
 - Monatliche und tägliche Grundkosten wachsen entsprechend dem bereits vergangenen Kalenderzeitraum; der Vormonat enthält den vollen Monatsgrundpreis. Budgetwarnungen beziehen sich auf die bisher angefallenen Kosten, nicht auf den gesamten zukünftigen Monatsgrundpreis.
 - Impulse ohne sichere Kalenderzuordnung werden nur im Gesamtzähler und im Diagnosewert **Gas ohne gültige Uhrzeit erfasst** gezählt. Sie werden bei Zeitsynchronisation nicht nachträglich einem Tag zugeschlagen. Der Diagnosewert ist kumulativ, keine zusätzliche Verbrauchsmenge. Prüfe und korrigiere bei Bedarf bekannte Periodenmengen manuell.
 - Der neue Schalter **Gas Tarif konfiguriert** ist nach dem ersten Update zunächst aus. Die bisher gespeicherten Preise, der Umrechnungsfaktor und Abschläge bleiben bestehen. Kontrolliere sie und aktiviere den Schalter bewusst. Bis dahin zeigen die Kostenschätzungen keinen Zahlenwert an; Verbrauch, Energie und Abschlagszahlungen bleiben verfügbar. Kostenwarnungen sind deaktiviert. Bereits früher zugeordnete Impulse werden nicht umgebucht.
-- Die bisherigen Namen und IDs der übrigen Entitäten bleiben für vorhandene Dashboards und Automationen erhalten. Mit der [Anleitung zu Anzeigenamen](anzeigenamen.md) kannst du die verständlicheren Namen in Home Assistant übernehmen.
+- Einige Sensoren erhalten direkt in der Firmware neue Namen und damit gegebenenfalls neue Entitäts-IDs. Andere Einstellungen und Zählerstände bleiben erhalten. Mit der [Übersicht zur Namensmigration](anzeigenamen.md) kannst du vorhandene HA-Verweise auf die neuen Namen umstellen.
 
