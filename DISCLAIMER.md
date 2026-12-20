@@ -1,5 +1,11 @@
 # Haftungshinweise und Disclaimer
 
+## KI-gestützte Erstellung – keine fachliche Validierung
+
+Die Firmware, die Schaltpläne, die Berechnungen und die Dokumentation wurden mit Unterstützung generativer künstlicher Intelligenz (KI) erstellt und überarbeitet. Der Projektbetreiber kann nicht garantieren, dass die Inhalte korrekt, vollständig, aktuell oder technisch sicher sind. Auch plausibel wirkende Angaben können Fehler enthalten.
+
+Das Projekt wurde nicht von qualifiziertem Elektro- oder sonstigem einschlägigem Fachpersonal unabhängig validiert oder freigegeben. Einzelne eigene Funktionstests, Datenblattvergleiche und rechnerische Prüfungen ersetzen keine professionelle Sicherheitsprüfung. Lass insbesondere die Verdrahtung, Bauteilauswahl und Eignung des Aufstellorts vor Aufbau und Inbetriebnahme fachkundig prüfen. Verlasse dich nicht allein auf diese Anleitung.
+
 ## Zweck und Grenzen
 
 Dieses Projekt stellt Software, Schaltpläne und eine Anleitung für einen selbst aufgebauten Verbrauchsleser bereit. Es dient der privaten Verbrauchsbeobachtung und ist weder ein geeichtes Abrechnungsgerät noch eine Sicherheitseinrichtung. Messwerte, Kostenprognosen und Warnungen können falsch, verzögert oder unvollständig sein, etwa bei einer falschen Kalibrierung, Stromausfall, Netzwerkproblemen oder Softwarefehlern. Prüfe den tatsächlichen Zählerstand regelmäßig.
@@ -8,7 +14,7 @@ Die Dokumentation ersetzt keine individuelle Beratung oder Prüfung durch qualif
 
 ## Gewährleistung und Haftung
 
-Es wird keine freiwillige Garantie für Fehlerfreiheit, Vollständigkeit, Verfügbarkeit, Eignung oder Sicherheit übernommen. Für die bereitgestellte Software gelten die Gewährleistungs- und Haftungsregelungen der [Lizenz](LICENSE), insbesondere deren Abschnitte 15–17, jeweils nur soweit gesetzlich zulässig.
+Soweit gesetzlich zulässig, wird die Haftung des Projektbetreibers für Fehler und Schäden aus der Nutzung oder Nichtnutzbarkeit der bereitgestellten Software, Schaltpläne, Berechnungen und Anleitungen ausgeschlossen. Dies umfasst insbesondere fehlerhafte Messergebnisse, Ausfälle, Datenverluste, Sachschäden und finanzielle Folgeschäden. Eine freiwillige Garantie für Richtigkeit, Fehlerfreiheit, Vollständigkeit, Verfügbarkeit, Eignung oder Sicherheit wird nicht übernommen. Die Gewährleistungs- und Haftungsregelungen der [Lizenz](LICENSE), insbesondere deren Abschnitte 15–17, gelten nur im gesetzlich zulässigen Umfang.
 
 Unberührt bleiben insbesondere die Haftung für Vorsatz und grobe Fahrlässigkeit, für Schäden aus der Verletzung von Leben, Körper oder Gesundheit, die zwingende Produkthaftung sowie sonstige gesetzlich nicht ausschließbare Ansprüche. Gesetzliche Gewährleistungsrechte beim Kauf von Hardware oder Bausätzen bleiben bestehen. Diese Hinweise ersetzen keine gesetzlichen Hersteller-, Händler-, Informations- oder Produktsicherheitspflichten und stellen keine Konformitäts- oder Sicherheitsfreigabe dar.
 
