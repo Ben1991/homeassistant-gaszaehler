@@ -198,9 +198,9 @@ interval:
           if (now_ms - last_report < interval_ms) return;
           last_report = now_ms;
           const float flow = id(gas_pulse_meter).state;
-          id(gas_flow).publish_state(std::isnan(flow) ? 0.0f : flow);
+          id(gas_flow).publish_state(flow);
           id(gas_total).publish_state(id(saved_pulses) * ${pulse_volume});
-          id(gas_power).publish_state(std::isnan(flow) ? 0.0f : flow * id(gas_conversion).state);
+          id(gas_power).publish_state(flow * id(gas_conversion).state);
           id(gas_accepted_pulses).publish_state(id(gas_measured_pulses));
           const float continuous_hours = id(gas_run_elapsed_ms) / 3600000.0;
           id(gas_continuous_hours).publish_state(continuous_hours);
@@ -208,7 +208,25 @@ interval:
           if (!std::isnan(id(gas_wifi_signal).state))
             id(gas_alarm_wifi).publish_state(id(gas_wifi_signal).state < id(gas_wifi_limit).state);
           const auto now = id(ha_time).now();
+          const float payment = id(gas_monthly_payment).state;
+          // Payments actually received are manually maintained. Planned payments
+          // are separate, so due dates do not masquerade as bank transactions.
+          const double paid = id(gas_paid_setting).state;
+          const double installments = id(gas_installments).state;
+          const double paid_count = std::min<double>(installments, id(gas_paid_count).state);
+          const double planned = payment > 0 ? payment * installments : NAN;
+          const double expected_payments = payment > 0 ? paid + (installments - paid_count) * payment : NAN;
+          id(gas_expected_payments).publish_state(expected_payments);
+          id(gas_paid).publish_state(paid);
+          id(gas_planned_payments).publish_state(planned);
+          id(gas_clock_ok).publish_state(now.is_valid());
           if (!now.is_valid()) {
+            id(gas_bill_ready).publish_state(false);
+            id(gas_forecast_from_measurement).publish_state(false);
+            id(gas_budget_exceeded).invalidate_state();
+            id(gas_alarm_budget_warning).invalidate_state();
+            id(gas_alarm_daily).invalidate_state();
+            id(gas_alarm_forecast).invalidate_state();
             id(gas_today).publish_state(NAN);
             id(gas_energy_today).publish_state(NAN);
             id(gas_cost_today).publish_state(NAN);
@@ -229,9 +247,6 @@ interval:
             id(gas_bill_volume).publish_state(NAN);
             id(gas_bill_energy).publish_state(NAN);
             id(gas_bill_cost).publish_state(NAN);
-            id(gas_paid).publish_state(NAN);
-            id(gas_planned_payments).publish_state(NAN);
-            id(gas_expected_payments).publish_state(NAN);
             id(gas_bill_balance).publish_state(NAN);
             id(gas_forecast_energy).publish_state(NAN);
             id(gas_forecast_cost).publish_state(NAN);
@@ -252,7 +267,6 @@ interval:
           const float month_volume = id(monthly_pulses) * ${pulse_volume};
           const float month_energy = month_volume * id(gas_conversion).state;
           const float month_cost = month_energy * id(gas_price).state + id(gas_base_price).state;
-          const float payment = id(gas_monthly_payment).state;
           const float cost_cents = roundf(month_cost * 100.0f);
           const float payment_cents = roundf(payment * 100.0f);
           id(gas_month).publish_state(month_volume);
@@ -261,7 +275,7 @@ interval:
           id(gas_budget_remaining).publish_state(payment > 0.0f ? (payment_cents - cost_cents) / 100.0f : NAN);
           id(gas_budget_exceeded).publish_state(payment > 0.0f && cost_cents > payment_cents);
 
-          id(gas_budget_percent).publish_state(payment > 0 ? month_cost / payment * 100.0f : NAN);
+          id(gas_budget_percent).publish_state(payment > 0 ? cost_cents / payment_cents * 100.0f : NAN);
           id(gas_alarm_budget_warning).publish_state(payment > 0 && id(gas_budget_warning_percent).state > 0 && cost_cents >= roundf(payment_cents * id(gas_budget_warning_percent).state / 100.0f));
           id(gas_alarm_daily).publish_state(id(gas_daily_limit).state > 0 && volume > id(gas_daily_limit).state);
 
@@ -309,16 +323,6 @@ interval:
           id(gas_last_month).publish_state(prev_volume);
           id(gas_last_month_cost).publish_state(prev_volume * id(gas_conversion).state * id(gas_price).state + id(gas_base_price).state);
 
-          // Payments actually received are manually maintained. Planned payments
-          // are separate, so due dates do not masquerade as bank transactions.
-          const double paid = id(gas_paid_setting).state;
-          const double installments = id(gas_installments).state;
-          const double paid_count = std::min<double>(installments, id(gas_paid_count).state);
-          const double planned = payment > 0 ? payment * installments : NAN;
-          const double expected_payments = payment > 0 ? paid + (installments - paid_count) * payment : NAN;
-          id(gas_expected_payments).publish_state(expected_payments);
-          id(gas_paid).publish_state(paid);
-          id(gas_planned_payments).publish_state(planned);
           // A real contract start and start meter reading are required.
           int sy = 0, sm = 0, sd = 0;
           char extra;
@@ -433,7 +437,7 @@ sensor:
                 }
                 id(gas_last_pulse_ms) = tick;
                 const auto pulse_time = id(ha_time).utcnow();
-                id(gas_last_pulse_epoch) = pulse_time.is_valid() ? static_cast<uint32_t>(pulse_time.timestamp) : 0;
+                if (pulse_time.is_valid()) id(gas_last_pulse_epoch) = static_cast<uint32_t>(pulse_time.timestamp);
                 if (id(ha_time).now().is_valid()) {
                   id(sync_day).execute();
                   id(daily_pulses) += delta;
@@ -608,6 +612,15 @@ sensor:
     entity_category: diagnostic
 
   - platform: template
+    name: Gas Arbeitspreis pro m³
+    id: gas_price_per_m3
+    unit_of_measurement: 'EUR/m³'
+    accuracy_decimals: 4
+    state_class: measurement
+    update_interval: 5s
+    lambda: 'return id(gas_price).state * id(gas_conversion).state;'
+
+  - platform: template
     id: gas_budget_percent
     name: 'Gas Monatsbudget ausgeschöpft'
     unit_of_measurement: '%'
@@ -719,7 +732,17 @@ sensor:
     state_class: total_increasing
 
   - platform: template
+    name: Gas Impulswert
+    id: gas_pulse_factor
+    unit_of_measurement: 'm³/Impuls'
+    accuracy_decimals: 2
+    entity_category: diagnostic
+    update_interval: 5s
+    lambda: 'return ${pulse_volume};'
+
+  - platform: template
     id: gas_continuous_hours
+    state_class: measurement
     name: 'Gas durchgehende Verbrauchsdauer'
     unit_of_measurement: 'h'
     accuracy_decimals: 2
@@ -743,6 +766,7 @@ sensor:
 number:
   - platform: template
     id: gas_bill_start_meter
+    device_class: gas
     name: 'Gas Zählerstand Abrechnungsbeginn'
     entity_category: config
     unit_of_measurement: 'm³'
@@ -782,6 +806,7 @@ number:
 
   - platform: template
     id: gas_paid_setting
+    device_class: monetary
     name: 'Gas bisher gezahlte Abschläge einstellen'
     entity_category: config
     unit_of_measurement: 'EUR'
@@ -795,6 +820,7 @@ number:
 
   - platform: template
     id: gas_expected_year_energy
+    device_class: energy
     name: 'Gas Referenz Jahresverbrauch'
     entity_category: config
     unit_of_measurement: 'kWh'
@@ -821,6 +847,7 @@ number:
 
   - platform: template
     id: gas_daily_limit
+    device_class: gas
     name: 'Gas Tagesverbrauch Alarmschwelle'
     entity_category: config
     unit_of_measurement: 'm³'
@@ -834,6 +861,7 @@ number:
 
   - platform: template
     id: gas_continuous_limit
+    device_class: duration
     name: 'Gas Dauerverbrauch Alarmschwelle'
     entity_category: config
     unit_of_measurement: 'h'
@@ -847,6 +875,7 @@ number:
 
   - platform: template
     id: gas_wifi_limit
+    device_class: signal_strength
     name: 'Gas WLAN Alarmschwelle'
     entity_category: config
     unit_of_measurement: 'dBm'
@@ -860,6 +889,7 @@ number:
 
   - platform: template
     id: gas_forecast_alarm_limit
+    device_class: monetary
     name: 'Gas Prognose Nachzahlung Alarmschwelle'
     entity_category: config
     unit_of_measurement: 'EUR'
@@ -873,6 +903,7 @@ number:
 
   - platform: template
     id: gas_monthly_payment
+    device_class: monetary
     name: Gas Abschlag pro Monat
     entity_category: config
     unit_of_measurement: EUR
@@ -887,6 +918,7 @@ number:
 
   - platform: template
     id: gas_month_calibration
+    device_class: gas
     name: Gas Monatsverbrauch einstellen
     entity_category: config
     unit_of_measurement: 'm³'
@@ -906,10 +938,11 @@ number:
           }
           id(sync_day).execute();
           id(monthly_pulses) = static_cast<uint32_t>(lround(x / ${pulse_volume}));
-          id(gas_month_calibration).publish_state(x);
+          id(gas_month_calibration).publish_state(id(monthly_pulses) * ${pulse_volume});
 
   - platform: template
     id: gas_year_calibration
+    device_class: gas
     name: Gas Jahresverbrauch einstellen
     entity_category: config
     unit_of_measurement: 'm³'
@@ -929,11 +962,12 @@ number:
           }
           id(sync_day).execute();
           id(yearly_pulses) = static_cast<uint32_t>(lround(x / ${pulse_volume}));
-          id(gas_year_calibration).publish_state(x);
+          id(gas_year_calibration).publish_state(id(yearly_pulses) * ${pulse_volume});
 
   - platform: template
     name: Gaszählerstand einstellen
     id: gas_calibration
+    device_class: gas
     entity_category: config
     unit_of_measurement: 'm³'
     mode: box
@@ -949,7 +983,7 @@ number:
       - pulse_meter.set_total_pulses:
           id: gas_pulse_meter
           value: !lambda 'return id(saved_pulses);'
-      - lambda: 'id(gas_calibration).publish_state(x);'
+      - lambda: 'id(gas_calibration).publish_state(id(saved_pulses) * ${pulse_volume});'
 
   - platform: template
     id: gas_base_price
@@ -992,6 +1026,7 @@ number:
 
   - platform: template
     id: gas_day_calibration
+    device_class: gas
     name: Gas Tagesverbrauch einstellen
     entity_category: config
     unit_of_measurement: 'm³'
@@ -1011,10 +1046,11 @@ number:
           }
           id(sync_day).execute();
           id(daily_pulses) = static_cast<uint32_t>(lround(x / ${pulse_volume}));
-          id(gas_day_calibration).publish_state(x);
+          id(gas_day_calibration).publish_state(id(daily_pulses) * ${pulse_volume});
 
   - platform: template
     id: gas_report_interval
+    device_class: duration
     name: Gas Meldeintervall
     entity_category: config
     unit_of_measurement: s
@@ -1028,6 +1064,7 @@ number:
 
   - platform: template
     id: gas_flow_timeout
+    device_class: duration
     name: Gas Durchfluss Timeout
     entity_category: config
     unit_of_measurement: s
@@ -1048,6 +1085,11 @@ binary_sensor:
     name: Online
     id: gas_online
     device_class: connectivity
+    entity_category: diagnostic
+
+  - platform: template
+    name: Gas Uhrzeit synchron
+    id: gas_clock_ok
     entity_category: diagnostic
 
   - platform: template
@@ -1087,6 +1129,7 @@ binary_sensor:
 
   - platform: template
     id: gas_bill_ready
+    entity_category: diagnostic
     name: 'Gas Abrechnung konfiguriert'
 
 
@@ -1116,6 +1159,9 @@ text_sensor:
   - platform: wifi_info
     ip_address:
       name: Gas IP-Adresse
+      entity_category: diagnostic
+    ssid:
+      name: Gas WLAN Name
       entity_category: diagnostic
 
   - platform: template
@@ -1149,3 +1195,4 @@ button:
   - platform: restart
     name: Gas Neustart
     entity_category: diagnostic
+
