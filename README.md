@@ -190,16 +190,17 @@ Der Gesamtzählerabgleich ändert die Tages-, Monats- und Jahresmengen nicht. Di
 | Einstellung | Woher kommt der Wert? |
 |---|---|
 | **Gaszählerstand einstellen** | Lies den tatsächlichen Stand inklusive Nachkommastellen ab und runde ihn auf die Impulsgröße. |
+| **Gas Tarif konfiguriert** | Erst einschalten, wenn alle Tarifwerte überprüft sind. Ohne Aktivierung bleiben Kostenschätzungen unbekannt. |
 | **Gas Grundpreis pro Monat** | Übernimm den monatlichen Grundpreis aus der Gasrechnung. Ist dort ein Jahrespreis angegeben, teile ihn durch 12. |
 | **Gas Arbeitspreis** | Trage den Arbeitspreis in EUR/kWh ein. Bei 10 Cent/kWh entspricht das 0,10 EUR/kWh. |
 | **Gas Umrechnungsfaktor** | Multipliziere den Brennwert mit der Zustandszahl aus deiner Gasrechnung. Bei 11,0 × 0,95 ergibt sich beispielsweise 10,45 kWh/m³. |
 | **Gas Abschlag pro Monat** | Trage deinen monatlichen Abschlag in Euro ein. |
 
-Die in der Firmware hinterlegten Tarifwerte dienen nur als Platzhalter. Trage deine eigenen Werte ein, damit Home Assistant die Kosten schätzen kann. Die tatsächliche Abrechnung erstellt weiterhin dein Versorger.
+Die in der Firmware hinterlegten Tarifwerte dienen nur als Platzhalter. Trage deine eigenen Werte ein und aktiviere **Gas Tarif konfiguriert**, damit Home Assistant die Kosten schätzen kann. Die tatsächliche Abrechnung erstellt weiterhin dein Versorger.
 
 Beispiel mit fiktiven Vertragsdaten: 12 € Grundpreis/Monat, 0,10 €/kWh Arbeitspreis, 10,45 kWh/m³ Umrechnungsfaktor, 100 € Abschlag/Monat. Ein m³ kostet dann 1,045 € an reinen Verbrauchskosten (Grundpreis zusätzlich). Im Energiedashboard kannst du den umgerechneten Arbeitspreis aus **Gas Arbeitspreis pro m³** (EUR/m³) verwenden, sobald der Tarif eingestellt ist, nicht den monatlichen Abschlag. Grundpreis separat berücksichtigen.
 
-Für eine Prognose der Jahreskosten und einer möglichen Nachzahlung brauchst du zusätzlich den Abrechnungsbeginn, den damaligen Zählerstand, die bisher geleisteten Zahlungen, die Anzahl der Abschläge und einen Referenzjahresverbrauch. Die [ausführliche Erklärung aller Einstellungen](docs/weitere-einstellungen.md#abrechnung-und-weitere-einstellungen) hilft dir bei der Eingabe. Wenn du Codex verwendest, kann dich der [Gasvertrag-Skill](.agents/skills/gasvertrag-konfigurieren/SKILL.md) dabei unterstützen, die Angaben aus deinem Vertrag oder deiner Rechnung den passenden Einstellungen zuzuordnen. Öffne dazu das geklonte Repository in Codex und rufe `$gasvertrag-konfigurieren` mit deiner Rechnung oder deinem Vertrag auf. Du erhältst eine Liste der einzutragenden Werte. Veröffentliche deine Unterlagen nicht im Repository.
+Für eine Prognose der Jahreskosten und einer möglichen Nachzahlung brauchst du zusätzlich den **Gas Abrechnungsbeginn Datum** (Datumsauswahl), den damaligen Zählerstand, die bisher geleisteten Zahlungen, die Anzahl der Abschläge und einen Referenzjahresverbrauch. Die [ausführliche Erklärung aller Einstellungen](docs/weitere-einstellungen.md#abrechnung-und-weitere-einstellungen) hilft dir bei der Eingabe. Wenn du Codex verwendest, kann dich der [Gasvertrag-Skill](.agents/skills/gasvertrag-konfigurieren/SKILL.md) dabei unterstützen, die Angaben aus deinem Vertrag oder deiner Rechnung den passenden Einstellungen zuzuordnen. Öffne dazu das geklonte Repository in Codex und rufe `$gasvertrag-konfigurieren` mit deiner Rechnung oder deinem Vertrag auf. Du erhältst eine Liste der einzutragenden Werte. Veröffentliche deine Unterlagen nicht im Repository.
 
 ### Energiedashboard nutzen
 
@@ -230,6 +231,15 @@ Lade die neueste `gaszaehler.yaml` herunter und übernimm deine bisherigen Board
 
 Bei einem Wechsel von einer alten ungeschützten Installation auf die öffentliche Version kann einmal USB statt WLAN nötig sein. In der [Anleitung zu Updates und Datensicherung](docs/weitere-einstellungen.md#updates-und-datensicherung) findest du auch die Befehle für die Kommandozeile.
 
+
+### Hinweise zum Update auf den neuen Entwicklungsstand
+
+- **Abrechnungsbeginn Datum** ist jetzt ein echtes Datumsauswahlfeld (Home Assistant ab 2024.4). Der bisherige gespeicherte Textwert wird intern weiterverwendet; ein gültiges Datum erscheint automatisch im neuen Feld. Die frühere Textentität wird nicht mehr von der Firmware angeboten. Prüfe das Datum nach OTA und passe Automationen, die das alte Texteingabefeld verwenden, an die neue `date`-Entität an. Die alte Entität kann in Home Assistant als nicht verfügbar verbleiben. Das Datum darf zwischen 2000 und 2099 liegen; ein ungültiges oder abgelaufenes Datum ergibt keine aktuelle Vertragsabrechnung. Mit Startzählerstand −1 lässt sich die Abrechnung deaktivieren.
+- Monatliche und tägliche Grundkosten wachsen entsprechend dem bereits vergangenen Kalenderzeitraum; der Vormonat enthält den vollen Monatsgrundpreis. Budgetwarnungen beziehen sich auf die bisher angefallenen Kosten, nicht auf den gesamten zukünftigen Monatsgrundpreis.
+- Impulse ohne sichere Kalenderzuordnung werden nur im Gesamtzähler und im Diagnosewert **Gas ohne gültige Uhrzeit erfasst** gezählt. Sie werden bei Zeitsynchronisation nicht nachträglich einem Tag zugeschlagen. Der Diagnosewert ist kumulativ, keine zusätzliche Verbrauchsmenge. Prüfe und korrigiere bei Bedarf bekannte Periodenmengen manuell.
+- Der neue Schalter **Gas Tarif konfiguriert** ist nach dem ersten Update zunächst aus. Die bisher gespeicherten Preise, der Umrechnungsfaktor und Abschläge bleiben bestehen. Kontrolliere sie und aktiviere den Schalter bewusst. Bis dahin zeigen die Kostenschätzungen keinen Zahlenwert an; Verbrauch, Energie und Abschlagszahlungen bleiben verfügbar. Kostenwarnungen sind deaktiviert. Bereits früher zugeordnete Impulse werden nicht umgebucht.
+- Die bisherigen Namen und IDs der übrigen Entitäten bleiben für vorhandene Dashboards und Automationen erhalten. Mit der [Anleitung zu Anzeigenamen](docs/anzeigenamen.md) kannst du die verständlicheren Namen in Home Assistant übernehmen.
+
 ## Wenn etwas nicht funktioniert
 
 | Problem | Erst mal prüfen |
@@ -240,7 +250,7 @@ Bei einem Wechsel von einer alten ungeschützten Installation auf die öffentlic
 | HA findet das Gerät nicht | Prüfe die IP-Adresse und den API-Schlüssel. |
 | Zähler zählt nicht | Prüfe die Messstufen A–C und den Diagnose-Impulszähler auf der Werkbank, danach die Eignung des vorgesehenen Impulsabgriffs. |
 | Falscher Verbrauch | Vergleiche die Pulsgröße mit dem Zähleraufdruck und kontrolliere mehrere echte Impulse. |
-| Falsche Kosten | Kontrolliere, ob du den Preis in EUR statt Cent eingegeben hast. Prüfe auch den Grundpreis und den Umrechnungsfaktor. |
+| Falsche Kosten | Prüfe, ob **Gas Tarif konfiguriert** aktiv ist und du den Preis in EUR statt Cent eingegeben hast. Prüfe auch den Grundpreis und den Umrechnungsfaktor. |
 | Letzte Änderung vor Stunden | Wenn kein Gas fließt, ändert sich der Verbrauch nicht. Sieh auf den Heartbeat. |
 
 Wenn du den Fehler damit nicht findest, hilft dir die [ausführliche Fehlerbehebung](docs/weitere-einstellungen.md#fehlerbehebung) weiter.
