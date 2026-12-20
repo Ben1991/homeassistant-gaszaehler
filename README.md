@@ -1,4 +1,4 @@
-# Home Assistant Gaszähler
+# Home Assistant Gaszähler – ESPHome, ESP32 und Reedkontakt
 
 Mit einem kleinen ESP32 und einem Magnetschalter kannst du deinen analogen Gaszähler automatisch auslesen und die Messwerte an Home Assistant übertragen. So siehst du, wie viel Gas deine Heizung gerade verbraucht, was es kostet und ob dein Abschlag voraussichtlich ausreicht. Die Messung funktioniert lokal, ohne Cloud, ohne Abo und ohne das Zählwerk zu öffnen.
 
@@ -17,6 +17,8 @@ Bei einem ungewöhnlich hohen Verbrauch, einem überschrittenen Abschlag, schwac
 Der ESP32 sendet seine Messwerte standardmäßig alle fünf Sekunden. Nach der ersten Installation kannst du Updates über WLAN einspielen.
 
 Eine vollständige Übersicht aller Messwerte, Einstellungen, Warnungen und Diagnosewerte sowie deren Einheiten und HA-Typen findest du in der [Entitätenübersicht](docs/entitaeten.md).
+
+**English summary:** A local ESPHome gas meter reader for Home Assistant using an ESP32-C3 and a passive reed switch on a suitable mechanical diaphragm gas meter. Tracks gas volume (m³), flow (m³/h), energy (kWh), estimated costs, budget alerts and connectivity. The Elster/Kromschröder BK-G4 was tested in the project owner's installation; other variants are not confirmed. [Machine-readable project overview (llms.txt)](llms.txt).
 
 ## In 7 Schritten zum eigenen Gasleser
 
@@ -244,6 +246,22 @@ Bei einem Wechsel von einer alten ungeschützten Installation auf die öffentlic
 Wenn du den Fehler damit nicht findest, hilft dir die [ausführliche Fehlerbehebung](docs/weitere-einstellungen.md#fehlerbehebung) weiter.
 
 Bei Stromausfall verpasst der Leser Impulse; auch bei einem unerwarteten Neustart können noch nicht gespeicherte Impulse verloren gehen. Vergleiche den digitalen Stand regelmäßig mit dem echten Zähler. Bei Tarifänderungen werden angezeigte Kosten anhand des neuen Tarifs neu berechnet. Wenn du in den Wintermonaten mehr verbrauchst, als dein Abschlag abdeckt, heißt das nicht automatisch, dass du am Jahresende nachzahlen musst. In den [Details zu Berechnung und Messgrenzen](docs/weitere-einstellungen.md#wie-werden-verbrauch-und-kosten-berechnet) steht, wie die Werte zustande kommen.
+
+## Häufige Fragen
+
+### Kann ich einen analogen Gaszähler mit Home Assistant auslesen?
+Ja, wenn das konkrete mechanische Zählwerk einen passenden Impulsmagneten und eine zulässige Aufnahme hat. Die [Kompatibilitätstabelle](#1-passt-dein-gaszähler) unterscheidet den getesteten BK-G4 von anderen, lediglich dokumentierten Zählertypen.
+
+### Wie lese ich Gas ohne Kamera aus und berechne kWh und Kosten?
+Ein passiver Reedkontakt zählt die Impulse. Unterstützt sind 0,01 oder 0,1 m³ pro Impuls. Die Firmware berechnet Energie aus Volumen, Brennwert und Zustandszahl; die Kosten hängen vom Tarif ab. Die [Tarifeinstellungen und Energiedashboard-Anleitung](#7-tarif-und-energiedashboard-einrichten) erklären die Einrichtung.
+
+### Kann Home Assistant erkennen, ob der Gasleser offline ist?
+Ja. Heartbeat und Online-Status helfen, fehlende Verbindung von Nullverbrauch zu unterscheiden; ein optionaler Watchdog und Warnungen ergänzen die Diagnose. Sie sind keine Sicherheitseinrichtung und können keinen Gasaustritt zuverlässig erkennen.
+
+### Kann ich meine Gasrechnung mit einem KI-Agenten zur Einrichtung verwenden?
+Der [Konfigurations-Skill für Gasverträge](.agents/skills/gasvertrag-konfigurieren/SKILL.md) erläutert, wie Vertrags- und Rechnungsdaten auf die vorhandenen Einstellungen abgebildet werden. Persönliche Daten und Zugangsdaten gehören nicht ins Repository.
+
+**Verwandtes Projekt:** [Home Assistant Wasserzähler](https://github.com/Ben1991/homeassistant-wasserzaehler).
 
 ## Feedback und Lizenz
 
