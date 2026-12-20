@@ -4,6 +4,8 @@ Mit einem kleinen ESP32 und einem Magnetschalter kannst du deinen analogen Gasz�
 
 > **Stand v9.1.0:** Der Betrieb mit einem Elster/Kromschröder BK-G4, einem passiven Reedkontakt, einem ESP32-C3 Super Mini und Home Assistant wurde vom Projektbetreiber im Praxiseinsatz bestätigt. Das ist keine Garantie für alle Zählwerksvarianten oder eine vollständige Prüfung aller Einzelfunktionen.
 
+> **Hinweis zu Sicherheit und Haftung:** DIY-Verbrauchsleser, kein geeichtes Messgerät und keine Sicherheitseinrichtung. Bitte lies vor dem Aufbau die [Haftungshinweise und den Disclaimer](DISCLAIMER.md). Gesetzlich zwingende Ansprüche bleiben unberührt.
+
 ## Was bringt mir das?
 
 In Home Assistant siehst du den aktuellen Gasverbrauch in m³/h, die Gasleistung und deinen gesamten Zählerstand. Neben dem Verbrauch für den Tag, den Monat und das Jahr zeigt dir der Leser auch die verbrauchte Energie in kWh sowie die geschätzten Kosten an. Aus den Verbrauchsdaten und deinem Gastarif berechnet er, ob die geplanten Abschläge für die Jahresabrechnung voraussichtlich ausreichen.
