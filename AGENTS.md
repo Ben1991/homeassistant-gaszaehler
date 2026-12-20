@@ -10,7 +10,7 @@ Dieses Repository enthält einen lokalen DIY-Gasverbrauchsleser für Home Assist
 - `secrets.example.yaml` enthält ausschließlich Platzhalter für die lokale `secrets.yaml`.
 - `homeassistant/packages/` enthält optionale Home-Assistant-Erweiterungen, insbesondere den Offline-Watchdog.
 - `homeassistant/blueprints/automation/` enthält die Vorlage für Push-Warnungen.
-- `README.md` führt durch die Erstinstallation. `docs/weitere-einstellungen.md` erklärt zusätzliche Einstellungen, Updates und Fehlerbehebung.
+- `README.md` führt durch die Erstinstallation. `docs/messanleitung.md` und `docs/messplan-gaszaehler.svg` zeigen die Werkbankprüfungen und Messpunkte. `docs/weitere-einstellungen.md` erklärt zusätzliche Einstellungen, Updates und Fehlerbehebung.
 - `.agents/skills/gasvertrag-konfigurieren/SKILL.md` erklärt, wie ein Agent Vertrags- und Rechnungsdaten auf die bestehenden Einstellungen abbildet.
 
 ## Änderungen
