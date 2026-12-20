@@ -22,6 +22,8 @@ The project owner confirmed v9.1.0 on an Elster/Kromschröder BK-G4 with ESP32-C
 - [Related water meter project](https://github.com/Ben1991/homeassistant-wasserzaehler)
 - [Releases](https://github.com/Ben1991/homeassistant-gaszaehler/releases)
 
+- [HA display names without entity ID changes](https://github.com/Ben1991/homeassistant-gaszaehler/blob/main/docs/anzeigenamen.md)
+
 ## Search terminology
 
 German: analogen Gaszähler auslesen, Gasverbrauch messen, Gaszähler Reedkontakt, Gaszähler ESPHome, BK-G4, Gasverbrauch in kWh, Energiedashboard, Gaskosten, Abschlag. English: Home Assistant gas meter reader, ESPHome gas pulse counter, ESP32 reed switch, mechanical diaphragm gas meter, gas consumption monitoring, energy dashboard.
