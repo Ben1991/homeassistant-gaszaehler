@@ -155,7 +155,7 @@ Die [vollständige Messanleitung](docs/messanleitung.md) erklärt für jede Mess
 1. Betreibe den geprüften Leser zunächst noch auf der Werkbank über USB.
 2. Öffne in Home Assistant **Einstellungen → Geräte & Dienste**. Falls der Gaszähler automatisch gefunden wurde, wähle **Konfigurieren**. Andernfalls wähle **Integration hinzufügen → ESPHome** und gib die notierte IP-Adresse ein (Standardport 6053).
 3. Gib den API-Schlüssel aus deiner Secrets-Datei ein, nicht dein WLAN- oder OTA-Passwort.
-4. Öffne das Gerät Gaszähler in Home Assistant. Die einzelnen Anzeigen und Eingaben heißen **Entitäten**. Prüfe, dass **Online** und **Gas Uhrzeit synchron** aktiv sind und **Heartbeat** nach der Zeitsynchronisation alle fünf Sekunden aktualisiert wird (auch ohne Gasverbrauch).
+4. Öffne das Gerät Gaszähler in Home Assistant. Die einzelnen Anzeigen und Eingaben heißen **Entitäten**. Prüfe, dass **Online** und **Gas Uhrzeit synchron** aktiv sind und **Letztes Lebenszeichen** nach der Zeitsynchronisation alle fünf Sekunden aktualisiert wird (auch ohne Gasverbrauch).
 
 ### Impulse auf der Werkbank testen
 
@@ -238,7 +238,7 @@ Bei einem Wechsel von einer alten ungeschützten Installation auf die öffentlic
 - Monatliche und tägliche Grundkosten wachsen entsprechend dem bereits vergangenen Kalenderzeitraum; der Vormonat enthält den vollen Monatsgrundpreis. Budgetwarnungen beziehen sich auf die bisher angefallenen Kosten, nicht auf den gesamten zukünftigen Monatsgrundpreis.
 - Impulse ohne sichere Kalenderzuordnung werden nur im Gesamtzähler und im Diagnosewert **Gas ohne gültige Uhrzeit erfasst** gezählt. Sie werden bei Zeitsynchronisation nicht nachträglich einem Tag zugeschlagen. Der Diagnosewert ist kumulativ, keine zusätzliche Verbrauchsmenge. Prüfe und korrigiere bei Bedarf bekannte Periodenmengen manuell.
 - Der neue Schalter **Gas Tarif konfiguriert** ist nach dem ersten Update zunächst aus. Die bisher gespeicherten Preise, der Umrechnungsfaktor und Abschläge bleiben bestehen. Kontrolliere sie und aktiviere den Schalter bewusst. Bis dahin zeigen die Kostenschätzungen keinen Zahlenwert an; Verbrauch, Energie und Abschlagszahlungen bleiben verfügbar. Kostenwarnungen sind deaktiviert. Bereits früher zugeordnete Impulse werden nicht umgebucht.
-- Die bisherigen Namen und IDs der übrigen Entitäten bleiben für vorhandene Dashboards und Automationen erhalten. Mit der [Anleitung zu Anzeigenamen](docs/anzeigenamen.md) kannst du die verständlicheren Namen in Home Assistant übernehmen.
+- Einige Sensoren erhalten direkt in der Firmware neue Namen und damit gegebenenfalls neue Entitäts-IDs. Andere Einstellungen und Zählerstände bleiben erhalten. Mit der [Übersicht zur Namensmigration](docs/anzeigenamen.md) kannst du vorhandene HA-Verweise auf die neuen Namen umstellen.
 
 ## Wenn etwas nicht funktioniert
 
