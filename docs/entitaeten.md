@@ -214,6 +214,35 @@ Die folgenden Hinweise ergänzen die Typ- und Metadaten-Tabelle oben. Änderbare
 | Gas Meldeintervall | Aktualisierungsintervall der ESPHome-Berichte in Sekunden. Kleinere Werte erhöhen Datenverkehr und Updatehäufigkeit. |
 | Gas Durchfluss Timeout | Sekunden ohne Impuls, bevor der momentane Durchfluss als null gilt. Beeinflusst auch aktuelle Leistung und Dauerverbrauchserkennung. |
 
+
+
+### Konkrete Grenzen und Startwerte der Zahleneingaben
+
+Diese Daten sind aus dem aktuellen YAML übernommen. `restore = ja` bedeutet, dass der zuletzt gespeicherte Wert nach Neustart zurückgeladen wird. Kalibrierfelder ohne expliziten Startwert zeigen den aus der Firmware gespeicherten Messstand. Ein Schritt mit `${pulse_volume}` entspricht dem konfigurierten Volumen je Gasimpuls.
+
+| Entity | Einheit | Minimum | Maximum | Schritt | Startwert | Wiederherstellung |
+|---|---:|---:|---:|---:|---:|---|
+| Gas Zählerstand Abrechnungsbeginn | m³ | -1 | 99999 | 0.01 | -1 | ja |
+| Gas Abschläge pro Abrechnungsjahr | Anzahl | 1 | 12 | 1 | 12 | ja |
+| Gas Anzahl bereits gezahlter Abschläge | Anzahl | 0 | 12 | 1 | 0 | ja |
+| Gas bisher gezahlte Abschläge einstellen | EUR | 0 | 120000 | 0.01 | 0 | ja |
+| Gas Referenz Jahresverbrauch | kWh | 0 | 200000 | 1 | 0 | ja |
+| Gas Budget Vorwarnung Schwelle | % | 0 | 100 | 1 | 80 | ja |
+| Gas Tagesverbrauch Alarmschwelle | m³ | 0 | 999 | 0.01 | 10 | ja |
+| Gas Dauerverbrauch Alarmschwelle | h | 0 | 168 | 0.1 | 3 | ja |
+| Gas WLAN Alarmschwelle | dBm | -110 | -30 | 1 | -80 | ja |
+| Gas Prognose Nachzahlung Alarmschwelle | EUR | 0 | 10000 | 0.01 | 50 | ja |
+| Gas Abschlag pro Monat | EUR | 0 | 10000 | 0.01 | 0 | ja |
+| Gas Monatsverbrauch einstellen | m³ | 0 | 99999 | ${pulse_volume} | kein expliziter Startwert | nein |
+| Gas Jahresverbrauch einstellen | m³ | 0 | 99999 | ${pulse_volume} | kein expliziter Startwert | nein |
+| Gaszählerstand einstellen | m³ | 0 | 99999 | ${pulse_volume} | kein expliziter Startwert | nein |
+| Gas Grundpreis pro Monat | EUR/Monat | 0 | 500 | 0.01 | 0 | ja |
+| Gas Arbeitspreis | EUR/kWh | 0 | 5 | 0.0001 | 0 | ja |
+| Gas Umrechnungsfaktor | kWh/m³ | 1 | 20 | 0.001 | 10.0 | ja |
+| Gas Tagesverbrauch einstellen | m³ | 0 | 999 | ${pulse_volume} | kein expliziter Startwert | nein |
+| Gas Meldeintervall | s | 1 | 60 | 1 | 5 | ja |
+| Gas Durchfluss Timeout | s | 30 | 900 | 1 | 120 | ja |
+
 ### Diagnose und Warnungen
 
 | Entity | Bedeutung und Zusammenhang |
