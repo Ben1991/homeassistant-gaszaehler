@@ -1,5 +1,7 @@
 # Weitere Einstellungen und Hilfe
 
+Die vollständige [Entitätenübersicht](entitaeten.md) erklärt Typen, Einheiten, Zustandsklassen, Diagnose und sinnvolle Anzeigenamen. Bestehende Entitätsnamen und IDs bleiben bei diesem Update erhalten.
+
 [← Zurück zur Einsteigeranleitung](../README.md)
 
 Diese Seite ergänzt die Grundinstallation. Du brauchst die folgenden Abschnitte nur, wenn du den ESP32 am Computer installieren, Warnungen einrichten oder die Berechnungen genauer verstehen möchtest.
@@ -54,7 +56,7 @@ Für die Grundfunktion reicht der abgelesene Zählerstand. Die Kosten- und Jahre
 | Gas bisher gezahlte Abschläge einstellen | Gib die Summe der tatsächlich in diesem Zeitraum gezahlten Abschläge ein. |
 | Gas Anzahl bereits gezahlter Abschläge | Trage ein, wie viele Abschläge im aktuellen Zeitraum bereits bezahlt wurden. |
 | Gas Referenz Jahresverbrauch | Übernimm den historischen Jahresverbrauch in kWh aus einer repräsentativen Jahresrechnung. Wenn du ihn nicht kennst, belasse den Wert bei 0. |
-| Gas Meldeintervall | Lege fest, in welchem Abstand der ESP32 Werte sendet. Der Standard sind fünf Sekunden. |
+| Gas Meldeintervall | Lege fest, in welchem Abstand der ESP32 Werte sendet. Der Standard sind fünf Sekunden für Messwerte. Heartbeat und Basisdiagnose arbeiten davon unabhängig. |
 | Gas Durchfluss Timeout | Lege fest, nach wie vielen Sekunden ohne Impuls der laufende Verbrauch als beendet gilt. Der Standard sind 120 Sekunden. |
 | Alarmgrenzen | Passe bei Bedarf die Grenzen für Vorwarnung, Tagesmenge, Dauer, WLAN-Signal und erwartete Nachzahlung an. Bei optionalen mengen- oder kostenbasierten Warnungen deaktiviert 0 die entsprechende Warnung. |
 
@@ -64,7 +66,7 @@ Die Werkseinstellungen für Tarif, Abschlag und historische Jahresmenge sind neu
 
 Öffne in Home Assistant **Energie → Konfiguration → Gas → Gaszähler hinzufügen** und wähle den fortlaufenden Sensor **Gaszählerstand** mit `device_class: gas`, `state_class: total_increasing` und der Einheit `m³`. Der aktuelle Durchfluss (m³/h) und der täglich zurückgesetzte Sensor sind dafür ungeeignet. Es kann etwas dauern, bis die Statistiken erscheinen.
 
-Wenn du eine Geräteklasse-Warnung siehst, entferne den irrtümlich gewählten Sensor und füge den Gesamtzähler hinzu. Unter **Entwicklerwerkzeuge → Statistik** kannst du prüfen, ob es Statistikfehler gibt. Wenn du im Energiedashboard einen festen Preis in EUR/m³ verwenden möchtest, multipliziere den Arbeitspreis in EUR/kWh mit dem Umrechnungsfaktor. Die Firmware berücksichtigt den Grundpreis separat. Trage daher nicht einfach die Zahl aus der Rechnung unverändert als EUR/m³ ein.
+Wenn du eine Geräteklasse-Warnung siehst, entferne den irrtümlich gewählten Sensor und füge den Gesamtzähler hinzu. Unter **Entwicklerwerkzeuge → Statistik** kannst du prüfen, ob es Statistikfehler gibt. Wenn du im Energiedashboard einen festen Preis in EUR/m³ verwenden möchtest, multipliziere den Arbeitspreis in EUR/kWh mit dem Umrechnungsfaktor. Alternativ stellt **Gas Arbeitspreis pro m³** diesen Wert direkt als Sensor bereit. Die Firmware berücksichtigt den Grundpreis separat. Trage daher nicht einfach die Zahl aus der Rechnung unverändert als EUR/m³ ein.
 
 ## Warnungen und Offline-Erkennung
 
