@@ -463,7 +463,7 @@ sensor:
                        pulses * ${pulse_volume}, static_cast<unsigned int>(pulses));
 
   - platform: template
-    name: Gasverbrauch aktuell
+    name: "Gasdurchfluss aktuell"
     id: gas_flow
     device_class: volume_flow_rate
     unit_of_measurement: 'm³/h'
@@ -554,7 +554,7 @@ sensor:
 
   - platform: template
     id: gas_power
-    name: 'Gasleistung aktuell'
+    name: "Gas-Eingangsleistung aktuell"
     unit_of_measurement: 'kW'
     accuracy_decimals: 2
     update_interval: never
@@ -697,7 +697,7 @@ sensor:
 
   - platform: template
     id: gas_forecast_energy
-    name: 'Gas Jahresverbrauch Prognose'
+    name: "Voraussichtlicher Gas-Jahresverbrauch"
     unit_of_measurement: 'kWh'
     accuracy_decimals: 2
     update_interval: never
@@ -713,7 +713,7 @@ sensor:
 
   - platform: template
     id: gas_forecast_balance
-    name: 'Gas Nachzahlung Prognose'
+    name: "Voraussichtlicher Gas-Abrechnungssaldo"
     unit_of_measurement: 'EUR'
     accuracy_decimals: 2
     update_interval: never
@@ -721,7 +721,7 @@ sensor:
 
   - platform: template
     id: gas_forecast_payment
-    name: 'Gas empfohlener Abschlag'
+    name: "Empfohlener Betrag je Gas-Abschlagszahlung"
     unit_of_measurement: 'EUR'
     accuracy_decimals: 2
     update_interval: never
@@ -1166,7 +1166,7 @@ binary_sensor:
 
 text_sensor:
   - platform: template
-    name: Heartbeat
+    name: "Letztes Lebenszeichen"
     id: gas_heartbeat
     device_class: timestamp
     entity_category: diagnostic
