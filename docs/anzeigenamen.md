@@ -1,14 +1,8 @@
-# Verständliche Anzeigenamen in Home Assistant
+# Geänderte Entitätsnamen in Home Assistant
 
-Die Firmware-Namen bleiben unverändert, weil ESPHome sie zur Identität und teilweise zur Speicherung von Einstellungen nutzt. Eine Umbenennung in der Firmware könnte neue Entitäten erzeugen. Stattdessen kannst du den Anzeigenamen in Home Assistant ändern, ohne die Entitäts-ID zu ändern. Damit bleiben Automatisierungen, Dashboard-Verweise und Verlaufsdaten erhalten.
+Die folgenden Sensoren wurden in der neuen Firmware direkt umbenannt, damit ihre Bedeutung klarer wird. Die internen YAML-IDs, gespeicherten Zählerstände, Tarifwerte und Kalibrierungen bleiben unverändert. ESPHome und Home Assistant können durch die neuen Namen neue Entitäten anlegen; alte Entitäten können weiterhin als nicht verfügbar vorhanden sein. Bereits gespeicherte HA-Verlaufsdaten werden nicht automatisch auf neue IDs übertragen.
 
-## Empfohlen: direkt in Home Assistant
-
-1. Öffne **Einstellungen → Geräte & Dienste → Geräte → Gaszähler**.
-2. Wähle die jeweilige Entität und öffne das Zahnrad. Ändere nur das Feld **Name**, nicht die Entitäts-ID.
-3. Wiederhole dies für die folgenden Entitäten. HA kann den Gerätenamen automatisch davor anzeigen.
-
-| Bisher | Neuer Anzeigename |
+| Bisher | Neuer Name |
 |---|---|
 | Gasverbrauch aktuell | Gasdurchfluss aktuell |
 | Gasleistung aktuell | Gas-Eingangsleistung aktuell |
@@ -17,10 +11,11 @@ Die Firmware-Namen bleiben unverändert, weil ESPHome sie zur Identität und tei
 | Gas Nachzahlung Prognose | Voraussichtlicher Gas-Abrechnungssaldo |
 | Gas empfohlener Abschlag | Empfohlener Betrag je Gas-Abschlagszahlung |
 
-## Alternative für YAML-Nutzer
+## Nach dem Update
 
-Die Datei [customize.example.yaml](../homeassistant/customize.example.yaml) enthält die gleiche Zuordnung als Vorlage für Home Assistant. Die tatsächlichen IDs unterscheiden sich je nach Gerätename und Einrichtung: Kopiere sie einzeln aus den Entitätseinstellungen, ersetze alle Beispiel-IDs und ergänze die Zuordnung in deiner bereits vorhandenen `customize.yaml`. Wenn du keine solche Datei nutzt, verlinke sie unter dem vorhandenen `homeassistant:`-Block mit `customize: !include customize.yaml`.
+1. Notiere vor dem OTA-Update den Zählerstand, die Einstellungen und die tatsächlichen HA-Entitäts-IDs. Sichere die HA-Konfiguration.
+2. Öffne nach dem Update das Gerät in **Einstellungen → Geräte & Dienste → ESPHome** und prüfe die neuen Sensoren. Die UI kann den Gerätenamen davor anzeigen.
+3. Aktualisiere vorhandene Dashboard-Verweise, Automationen und den optionalen Watchdog auf die neuen tatsächlichen Entitäts-IDs. Beim Watchdog muss insbesondere der Verweis auf den bisherigen Heartbeat-Sensor auf **Letztes Lebenszeichen** gesetzt werden. Der Gesamtzähler für das Energiedashboard wurde nicht umbenannt.
+4. Alte nicht verfügbare Entitäten erst entfernen, wenn keine Verweise mehr auf sie bestehen und du die Folgen für deine Historie geprüft hast. Falls du die alte Historie mit der neuen Entität verbinden möchtest, prüfe die Möglichkeiten in deiner HA-Version; keine Entitäten oder Statistikdaten blind löschen.
 
-Prüfe die HA-Konfiguration und lade die Anpassungen neu. Diese Variante setzt das Attribut `friendly_name`; der im Entitätsregister gesetzte Name kann in einzelnen Ansichten Vorrang haben. Die direkte Umbenennung über die Geräteansicht ist daher die zuverlässigere Variante. Die Vorlage ist optional und wird nicht automatisch installiert.
-
-Für das Abrechnungsdatum gilt eine Ausnahme: Die alte `text`-Entität wird durch eine neue echte `date`-Entität ersetzt. Bestehende Automationen für die Eingabe des Datums müssen auf die neue Entität umgestellt werden.
+Der alte Abrechnungsbeginn vom Typ `text` wird außerdem durch **Gas Abrechnungsbeginn Datum** vom Typ `date` ersetzt. Der vorherige Wert wird intern beibehalten. Prüfe ihn nach dem Update.
